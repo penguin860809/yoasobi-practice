@@ -78,6 +78,8 @@ select.chip{appearance:none;padding-right:26px;background-image:linear-gradient(
 .songhead a.back{color:var(--mut);text-decoration:none;font-size:14px}
 .songhead h2{margin:0;font-size:22px;font-weight:900}
 .songhead span{color:var(--mut);font-size:13px}
+.srcsw{display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap}
+.srcsw .sw{padding:5px 11px;font-size:12.5px}
 .video{aspect-ratio:16/9;background:#000;border-radius:var(--r);overflow:hidden;position:relative;border:1px solid var(--line)}
 .video iframe,.video #yt{position:absolute;inset:0;width:100%;height:100%;border:0}
 .video .verr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;gap:8px;background:#0b0f20;font-size:14px;color:var(--mut)}
@@ -124,16 +126,22 @@ details.panel[open] summary{margin-bottom:10px}
 .w.sel{background:rgba(255,210,122,.28)}
 rt{font-size:.42em;font-weight:500;color:var(--mut);user-select:none;letter-spacing:0}
 .line.active rt{color:#ffc2cc;font-size:.5em}
-.line.active .ro{color:#c4e8ff}
 .line.active .zh{color:#ffe2a8}
 #lyr:not(.furi) rt{display:none}
 .line.active .c.on{color:var(--acc);text-shadow:0 0 16px rgba(255,122,144,.5)}
 .line.active .c.cur{background:linear-gradient(90deg,var(--acc) var(--p,0%),var(--soft) var(--p,0%));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.ro,.zh{font-size:max(12.5px,.5em);font-weight:400;line-height:1.5;margin-top:2px}
-.ro{color:var(--acc2);letter-spacing:.02em}
+.zh{font-size:max(12.5px,.5em);font-weight:400;line-height:1.5;margin-top:2px}
+/* each word is a small column: reading above, the word, its romaji right below it */
+.w{display:inline-flex;flex-direction:column;align-items:center}
+.wr{display:none;font-size:max(10.5px,.4em);font-weight:500;line-height:1.25;color:var(--acc2);white-space:nowrap;letter-spacing:.01em;padding:0 .12em .15em}
+#lyr.showro .wr{display:block}
+.line.active .wr{color:#9fb0e6}
+.line.active .w.sung .wr{color:var(--acc)}
+.line.active .w.now .wr{color:#fff;font-weight:800}
+.line.active .w.now{background:rgba(255,122,144,.14)}
 .zh{color:var(--gold)}
-#lyr:not(.showro) .ro,#lyr:not(.showzh) .zh{display:none}
-#lyr.mask .line:not(.past):not(.active) .jp,#lyr.mask .line:not(.past):not(.active) .ro,#lyr.mask .line:not(.past):not(.active) .zh{filter:blur(7px)}
+#lyr:not(.showzh) .zh{display:none}
+#lyr.mask .line:not(.past):not(.active) .jp,#lyr.mask .line:not(.past):not(.active) .zh{filter:blur(7px)}
 #lyr.mask .line.active .c:not(.on):not(.cur){opacity:.12}
 #lyr.aligning .line{outline:1px dashed var(--gold);outline-offset:-3px}
 .float{position:absolute;right:16px;bottom:16px;z-index:5;display:none}
@@ -225,8 +233,9 @@ kbd{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding
 <dialog id="dlgHelp">
   <h3>使用說明</h3>
   <ul>
-    <li>在歌單選一首歌，影片（YOASOBI 官方 YouTube MV）播放時，右側歌詞會逐句、逐字跟著上色。</li>
-    <li><b>歌詞來源</b>：播放時即時從公開歌詞庫 LRCLIB 取得「逐句時間」的同步歌詞；<b>逐字位置是依每個字的讀音長度推算</b>，不是人工逐字校對，快歌會有些微誤差。</li>
+    <li>在歌單選一首歌，播放時歌詞會逐句、逐字跟著上色；每個詞的正下方是它的羅馬拼音，上方是假名讀音。</li>
+    <li><b>官方音源／MV</b>：預設播放 YOASOBI 官方音源（專輯音軌），時間和歌詞一致。MV 常多出前奏或片尾，切到「MV 畫面」時歌詞可能要對時一次。</li>
+    <li><b>歌詞來源</b>：播放時即時從公開歌詞庫 LRCLIB 取得「逐句時間」的同步歌詞；<b>句子裡每個字的位置是依讀音長度與演唱速度推算</b>，不是人工逐字校對，拉長音或換氣的地方會有些微誤差。貼上帶逐字時間的歌詞檔（enhanced LRC）則會完全照檔案的時間。</li>
     <li>MV 與歌詞音源的前奏長度若不同，請用「歌詞對時」：按 ±，或按「點歌詞對時」後在唱到那句的瞬間點那一句。</li>
     <li>點歌詞中的<b>單字</b>可看讀音、詞性、中文，並加入生字本；點每句左邊的 ▶ 從那句開始播。</li>
     <li>「每句暫停」適合跟讀（shadowing）；「單句循環」適合反覆聽同一句；「先聽再看」會先遮住還沒唱到的字。</li>
@@ -299,6 +308,17 @@ const SONGS = [
   {id:'yoru',       t:'夜に駆ける',       kana:'よるにかける',         zh:'向夜晚奔去',     v:'x8VYWazR5mE', d:276, y:2019},
 ];
 SONGS.forEach((s, i) => { s.no = SONGS.length - i; });
+/* 官方音源（YouTube「YOASOBI - Topic」專輯音軌）：[影片 ID, 長度秒]。MV 常多出前奏／片尾，音源版的時間才和歌詞時間一致。 */
+const AUDIO = {
+  idol: ['m9SMT5ipbxk', 213], shukufuku: ['2eNEQ0cQtkI', 196], undead: ['BryspbM6s3E', 183], players: ['DFvvfK9WfJM', 201], watchme: ['ttfLNUIYXH0', 186],
+  biribiri: ['G7E-puFvS90', 187], baby: ['t4w29PkzyVs', 231], tabun: ['rgNdeflYdYw', 257], halzion: ['8GfDq1osBLM', 199], sukida: ['fuOV-vZHq8Q', 218],
+  suisei: ['DvAwGsPX-_0', 213], orion: ['fCh0qfxElm8', 207], yuusha: ['M4-XU0a2hf0', 194], kaibutsu: ['qivRUhepWVA', 205], seventeen: ['xhgYtfanNLA', 200],
+  anoyume: ['9NPv4q57on8', 241], butai: ['BUG9r-s56II', 208], gunjou: ['dGZqpVCJP3k', 248], adrena: ['NKhw0qOLMms', 186], yoru: ['by4SYYWlhEs', 261],
+  monotone: ['g3mTj1EkTXI', 211], encore: ['qFeKKGDoF2E', 271], heartbeat: ['lkBsQjXthT8', 335], manimani: ['Z012yTr6GUM', 257], newme: ['6Vmm-bPdECU', 206],
+  haruka: ['VoozNIvzEG8', 244], sangenshoku: ['QkQ4AmDNTR0', 220], mousukoshi: ['gUPbZaxe1sA', 219], adventure: ['VmUZooM4ZtE', 0], gekijou: ['Lnk6HKYPHUk', 199],
+};
+SONGS.forEach(s => { const a = AUDIO[s.id]; if (a) { s.a = a[0]; s.ad = a[1]; } });
+const NOAUDIO = {};   // songs whose audio track failed to play in this visit -> fall back to the MV
 
 /* ---------- tiny helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -329,8 +349,9 @@ const store = {
 
 /* ---------- persistent state ---------- */
 const S = Object.assign({ fav: {}, stats: {}, offset: {}, pick: {}, vocab: [], custom: [],
-  opts: { furi: true, ro: false, zh: false, mask: false, fs: 0, rate: 1, loop: false, autoPause: false } }, store.get('ylp:v1', {}));
-S.opts = Object.assign({ furi: true, ro: false, zh: false, mask: false, fs: 0, rate: 1, loop: false, autoPause: false }, S.opts);
+  opts: {} }, store.get('ylp:v1', {}));
+S.opts = Object.assign({ furi: true, ro: true, zh: false, mask: false, fs: 0, rate: 1, loop: false, autoPause: false, src: 'audio' }, S.opts);
+if (!S.v2) { S.v2 = 1; S.opts.ro = true; S.opts.src = 'audio'; }   // beginners need the reading under every word
 const save = () => store.set('ylp:v1', S);
 const allSongs = () => [...S.custom, ...SONGS];
 const songById = id => allSongs().find(s => s.id === id);
@@ -461,19 +482,24 @@ async function lrclibSearch(song) {
   const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.json();
 }
+function firstStamp(lrc) { const m = (lrc || '').match(/\[(\d+):(\d+(?:\.\d+)?)\][^\S\n]*\S/); return m ? +m[1] * 60 + parseFloat(m[2]) : null; }
 function rankCandidates(song, arr, dur) {
-  const want = dur || song.d || 0, nt = norm(song.t), skip = NOT_ORIGINAL.test(song.t) ? /$^/ : NOT_ORIGINAL;
+  const want = dur || 0, nt = norm(song.t), skip = NOT_ORIGINAL.test(song.t) ? /$^/ : NOT_ORIGINAL;
   const pool = arr.filter(x => (x.syncedLyrics || x.plainLyrics) && !x.instrumental && !skip.test(x.trackName + ' ' + (x.albumName || '')) && jpRatio(x.syncedLyrics || x.plainLyrics) > 0.15);
+  // entries made for the same recording should start at the same moment: distrust the odd one out
+  const near = pool.filter(x => x.syncedLyrics && want && x.duration && Math.abs(x.duration - want) <= 2).map(x => firstStamp(x.syncedLyrics)).filter(v => v != null).sort((a, b) => a - b);
+  const med = near.length >= 3 ? near[near.length >> 1] : null;
   const score = x => (x.syncedLyrics ? 0 : 500) + (want && x.duration ? Math.abs(x.duration - want) : 20)
+    + (med != null && x.syncedLyrics ? Math.min(12, Math.abs((firstStamp(x.syncedLyrics) ?? med + 3) - med) * 4) : 0)
     + (norm(x.trackName) === nt ? 0 : 8) + (/yoasobi/i.test(x.artistName) || song.artist ? 0 : 25) + (x.duration && x.duration < 100 ? 200 : 0);
   return pool.sort((a, b) => score(a) - score(b)).slice(0, 5).map(x => ({ id: 'l' + x.id, name: x.trackName, album: /^(null|unknown|undefined)?$/i.test(x.albumName || '') ? '' : x.albumName, dur: Math.round(x.duration || 0), synced: !!x.syncedLyrics, lrc: x.syncedLyrics || x.plainLyrics }));
 }
-async function getLyricCandidates(song, force) {
-  const key = 'ylp:lrc:' + song.id;
+async function getLyricCandidates(song, force, want, skey) {
+  const key = 'ylp:lrc2:' + skey;
   let c = force ? null : store.get(key, null);
   if (!c || !c.cands || !c.cands.length) {
     const arr = await lrclibSearch(song);
-    c = { at: Date.now(), cands: rankCandidates(song, arr) };
+    c = { at: Date.now(), cands: rankCandidates(song, arr, want) };
     if (c.cands.length) store.set(key, c);
   }
   const mine = store.get('ylp:my:' + song.id, null);
@@ -490,7 +516,15 @@ function parseLRC(txt) {
     if (!stamps.length) continue;
     any = true;
     const text = rest.replace(/<\d+:\d+(?:\.\d+)?>/g, '').trim();
-    for (const t of stamps) out.push({ t, text });
+    let segs = null;
+    if (/<\d+:\d+(?:\.\d+)?>/.test(rest) && stamps.length === 1) {       // enhanced LRC: exact time of every word
+      segs = []; let last = stamps[0], pos = 0; const re = /<(\d+):(\d+(?:\.\d+)?)>/g; let m;
+      while ((m = re.exec(rest))) { const chunk = rest.slice(pos, m.index); if (chunk) segs.push({ t: last, text: chunk }); last = +m[1] * 60 + parseFloat(m[2]); pos = re.lastIndex; }
+      const tail = rest.slice(pos); if (tail.trim()) segs.push({ t: last, text: tail }); else segs.end = last;
+      if (segs.length) { segs[0].text = segs[0].text.replace(/^\s+/, ''); segs[segs.length - 1].text = segs[segs.length - 1].text.replace(/\s+$/, ''); }
+      if (segs.map(x => x.text).join('') !== text) segs = null;
+    }
+    for (const t of stamps) out.push({ t, text, segs });
   }
   return any ? out.sort((a, b) => a.t - b.t) : null;
 }
@@ -597,10 +631,14 @@ function viewSong(song, startAt) {
   document.title = song.t + '｜YOASOBI 練歌房';
   const o = S.opts;
   /* ---- state ---- */
-  const P = { player: null, ready: false, state: -1, dur: song.d || 0, base: 0, stamp: 0, last: -1, played: 0, counted: false };
+  const useAudio = o.src === 'audio' && !!song.a && !NOAUDIO[song.id];
+  const vid = useAudio ? song.a : song.v;
+  let want = (useAudio ? song.ad : song.d) || 0;          // length of the recording being played
+  const skey = song.id + (useAudio ? ':a' : '');          // offsets / lyric choice are kept per recording
+  const P = { player: null, ready: false, state: -1, dur: want, base: 0, stamp: 0, last: -1, played: 0, counted: false };
   const L = { cands: [], pick: null, lines: [], cur: -2, synced: false, loopIdx: -1, ap: -1, aligning: false, userScroll: 0, stamping: null };
   let raf = 0, dead = false;
-  const offset = () => S.offset[song.id] || 0;
+  const offset = () => S.offset[skey] || 0;
 
   /* ---- DOM ---- */
   const ytBox = h('div', { id: 'yt' });
@@ -625,6 +663,9 @@ function viewSong(song, startAt) {
   app.replaceChildren(h('div', { class: 'stage' },
     h('div', { class: 'left' },
       h('div', { class: 'songhead' }, h('a', { class: 'back', href: '#home', text: '← 歌單' }), h('h2', { lang: 'ja', text: song.t }), h('span', { text: [song.kana && song.kana !== song.t ? song.kana : '', song.zh].filter(Boolean).join('　') })),
+      song.a ? h('div', { class: 'srcsw' },
+        h('button', { class: 'sw' + (useAudio ? ' on' : ''), type: 'button', text: '官方音源・歌詞最準', title: '專輯音軌，時間和歌詞完全一致', onclick: () => { delete NOAUDIO[song.id]; o.src = 'audio'; save(); route(); } }),
+        h('button', { class: 'sw' + (useAudio ? '' : ' on'), type: 'button', text: 'MV 畫面', title: 'MV 常多出前奏，歌詞可能需要對時', onclick: () => { o.src = 'mv'; save(); route(); } })) : null,
       video,
       h('div', { class: 'seek' }, tCur, seek, tDur),
       h('div', { class: 'transport' },
@@ -661,17 +702,17 @@ function viewSong(song, startAt) {
   /* ---- player ---- */
   const hostOk = location.protocol !== 'file:';
   function videoError(msg) {
-    video.append(h('div', { class: 'verr' }, h('div', { text: msg }), h('a', { href: 'https://www.youtube.com/watch?v=' + song.v, target: '_blank', rel: 'noopener', text: '在 YouTube 開啟這支 MV' })));
+    video.append(h('div', { class: 'verr' }, h('div', { text: msg }), h('a', { href: 'https://www.youtube.com/watch?v=' + vid, target: '_blank', rel: 'noopener', text: '在 YouTube 開啟' })));
   }
   loadYT().then(() => {
     if (dead) return;
     P.player = new YT.Player(ytBox, {
-      videoId: song.v, width: '100%', height: '100%',
+      videoId: vid, width: '100%', height: '100%',
       playerVars: Object.assign({ playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 0, iv_load_policy: 3, hl: 'ja' }, hostOk ? { origin: location.origin } : {}),
       events: {
-        onReady: () => { if (dead) return; P.ready = true; const d = P.player.getDuration(); if (d) { P.dur = d; seek.max = d; tDur.textContent = fmt(d); } P.player.setPlaybackRate(o.rate); if (startAt) seekTo(startAt); durHint(); },
+        onReady: () => { if (dead) return; P.ready = true; const d = P.player.getDuration(); if (d) { P.dur = d; seek.max = d; tDur.textContent = fmt(d); if (Math.abs(d - want) > 1.5 && !S.pick[skey]) { want = d; loadLyrics(true); } } P.player.setPlaybackRate(o.rate); if (startAt) seekTo(startAt); durHint(); },
         onStateChange: e => { P.state = e.data; bPlay.replaceChildren(icon(e.data === 1 ? 'pause' : 'play')); resync(); const d = P.player.getDuration(); if (d && Math.abs(d - P.dur) > 1) { P.dur = d; seek.max = d; tDur.textContent = fmt(d); durHint(); } },
-        onError: e => videoError({ 2: '影片 ID 有誤。', 5: '播放器發生錯誤。', 100: '這支影片已被移除或設為私人。', 101: '這支影片不允許在其他網站內嵌播放。', 150: '這支影片不允許在其他網站內嵌播放。', 153: 'YouTube 拒絕內嵌：請確認這個頁面是用 http(s) 網址開啟，而不是直接打開檔案。' }[e.data] || '影片無法播放（錯誤 ' + e.data + '）。'),
+        onError: e => useAudio ? (NOAUDIO[song.id] = true, toast('官方音源無法播放，改用 MV'), route()) : videoError({ 2: '影片 ID 有誤。', 5: '播放器發生錯誤。', 100: '這支影片已被移除或設為私人。', 101: '這支影片不允許在其他網站內嵌播放。', 150: '這支影片不允許在其他網站內嵌播放。', 153: 'YouTube 拒絕內嵌：請確認這個頁面是用 http(s) 網址開啟，而不是直接打開檔案。' }[e.data] || '影片無法播放（錯誤 ' + e.data + '）。'),
       },
     });
   }).catch(() => videoError('無法載入 YouTube 播放器，請檢查網路或廣告封鎖外掛。'));
@@ -687,7 +728,7 @@ function viewSong(song, startAt) {
   function toggle() { if (!P.ready) return; if (P.state === 1) P.player.pauseVideo(); else P.player.playVideo(); }
   function setRate(r) { o.rate = r; save(); rateBtns.forEach(b => b.classList.toggle('on', b.textContent === r + 'x')); if (P.ready) { P.player.setPlaybackRate(r); resync(); } }
   function setLoop(v) { o.loop = v; save(); bLoop.classList.toggle('on', v); L.loopIdx = v ? Math.max(0, L.cur) : -1; }
-  function setOffset(v) { v = Math.round(v * 10) / 10; if (v) S.offset[song.id] = v; else delete S.offset[song.id]; save(); applyOpts(); }
+  function setOffset(v) { v = Math.round(v * 10) / 10; if (v) S.offset[skey] = v; else delete S.offset[skey]; save(); applyOpts(); }
   function setAligning(v) { L.aligning = v; bAlign.classList.toggle('on', v); lyr.classList.toggle('aligning', v); if (v) toast('在唱到某一句的瞬間，點那一句'); }
   function jump(d) {
     if (!L.synced || !L.lines.length) return;
@@ -703,19 +744,19 @@ function viewSong(song, startAt) {
   function status(msg, ...acts) { lyr.replaceChildren(h('div', { class: 'lstat' }, h('div', { text: msg }), ...acts)); }
   async function loadLyrics(force) {
     status('正在取得同步歌詞…');
-    try { L.cands = await getLyricCandidates(song, force); }
+    try { L.cands = await getLyricCandidates(song, force, want, skey); }
     catch (e) { L.cands = []; const mine = store.get('ylp:my:' + song.id, null); if (mine) L.cands = [{ id: 'mine', name: '我的歌詞', album: '', dur: 0, synced: /\[\d+:\d+/.test(mine), lrc: mine }];
       else return status('無法連上歌詞庫（LRCLIB）。請檢查網路後再試，或貼上自己的歌詞。', h('button', { class: 'btn', type: 'button', text: '再試一次', onclick: () => loadLyrics(true) }), ' ', h('button', { class: 'btn', type: 'button', text: '用自己的歌詞', onclick: openPaste })); }
     if (dead) return;
     if (!L.cands.length) return status('歌詞庫裡找不到這首歌的歌詞。', h('button', { class: 'btn', type: 'button', text: '用自己的歌詞', onclick: openPaste }));
     verSel.replaceChildren(...L.cands.map(c => h('option', { value: c.id, text: (c.id === 'mine' ? '我的歌詞' : c.name + (c.album ? '｜' + c.album : '') + (c.dur ? '｜' + fmt(c.dur) : '')) + (c.synced ? '' : '（無時間）') })));
-    const want = S.pick[song.id];
-    choose((L.cands.find(c => c.id === want) || L.cands[0]).id, false);
+    const pinned = S.pick[skey];
+    choose((L.cands.find(c => c.id === pinned) || L.cands[0]).id, false);
   }
   function choose(id, remember) {
     const c = L.cands.find(x => x.id === id) || L.cands[0]; if (!c) return;
     L.pick = c; verSel.value = c.id;
-    if (remember) { S.pick[song.id] = c.id; save(); }
+    if (remember) { S.pick[skey] = c.id; save(); }
     const parsed = parseLRC(c.lrc);
     L.stamping = null;
     if (!parsed) { L.synced = false; L.lines = c.lrc.split(/\r?\n/).map(x => x.trim()).filter(Boolean).map(text => ({ t: 0, text })); }
@@ -724,7 +765,7 @@ function viewSong(song, startAt) {
       parsed.forEach((p, i) => {
         const nextT = i + 1 < parsed.length ? parsed[i + 1].t : p.t + 8;
         if (!p.text) { if (nextT - p.t > 6 && L.lines.length) L.lines.push({ t: p.t, end: nextT, text: '', gap: true }); return; }
-        L.lines.push({ t: p.t, end: nextT, text: p.text });
+        L.lines.push({ t: p.t, end: nextT, text: p.text, segs: p.segs || null });
       });
     }
     build(); durHint();
@@ -737,7 +778,40 @@ function viewSong(song, startAt) {
     if (!L.synced) { hint.textContent = '這份歌詞沒有時間資訊，無法自動跟唱；可以選其他版本，或自己逐句對時。'; hint.className = 'note warn'; return; }
     const diff = c.dur && P.dur ? P.dur - c.dur : 0;
     if (Math.abs(diff) > 3) { hint.textContent = '這支 MV 比歌詞所用的音源' + (diff > 0 ? '長 ' : '短 ') + Math.abs(Math.round(diff)) + ' 秒，前奏長度可能不同；如果歌詞沒對上，請用上面的「點歌詞對時」校正一次（會記住）。'; hint.className = 'note warn'; }
-    else hint.textContent = '歌詞來源：LRCLIB 公開歌詞庫（逐句時間）。逐字位置依讀音長度推算。';
+    else hint.textContent = L.lines.some(l => l.exact) ? '這份歌詞帶有逐字時間。' : '歌詞來源：LRCLIB 公開歌詞庫（每句的開始時間）。句子裡每個字的位置，是依讀音長度和這首歌的演唱速度推算的。';
+  }
+
+  /* ---- when is each character sung? ----
+     Word-timed lyric files (enhanced LRC) give exact word times. Otherwise only the start of each line is known,
+     so the characters are spread by reading length at the pace this part of the song is actually sung. */
+  function timeChars() {
+    const real = L.lines.filter(l => !l.gap);
+    const rate = l => { const g = l.end - l.t; return l.W >= 4 && g > 0.8 && g < 12 ? l.W / g : null; };   // mora per second
+    const rates = real.map(rate);
+    const pct = arr => { const a = arr.filter(v => v != null).sort((x, y) => x - y); return a.length >= 4 ? a[Math.min(a.length - 1, Math.floor(a.length * 0.7))] : null; };
+    const global = clamp(pct(rates) || 6, 3, 14);
+    real.forEach((ln, i) => {
+      const cs = ln.cs, gap = Math.max(0.3, ln.end - ln.t);
+      const spread = (from, to, t0, t1) => {            // characters from..to share t0..t1 by reading length
+        let tot = 0; for (let j = from; j <= to; j++) tot += cs[j].w;
+        let acc = 0; for (let j = from; j <= to; j++) { const w = tot ? cs[j].w : 1 / (to - from + 1); cs[j].s = t0 + (t1 - t0) * acc / (tot || 1); acc += w; cs[j].e = t0 + (t1 - t0) * acc / (tot || 1); }
+      };
+      const segs = ln.segs;
+      if (segs && segs.reduce((n, x) => n + [...x.text].length, 0) === cs.length) {
+        let from = 0;
+        segs.forEach((sg, q) => { const n = [...sg.text].length; if (!n) return;
+          const t1 = q + 1 < segs.length ? segs[q + 1].t : (segs.end || Math.min(ln.end, sg.t + n * 0.4));
+          spread(from, from + n - 1, sg.t, Math.max(sg.t + 0.05, t1)); from += n; });
+        ln.exact = true;
+      } else {
+        const R = clamp(pct(rates.slice(Math.max(0, i - 5), i + 6)) || global, 3, 14);
+        // a line that runs straight into the next one is sung through; one followed by a pause ends early
+        const dur = ln.W / gap >= R * 0.6 ? gap * 0.97 : Math.min(gap * 0.97, ln.W / R * 1.1 + 0.25);
+        if (cs.length) spread(0, cs.length - 1, ln.t, ln.t + Math.max(0.3, dur));
+        ln.exact = false;
+      }
+      ln.dur = cs.length ? cs[cs.length - 1].e - ln.t : 0.4;
+    });
   }
 
   /* ---- build lyric DOM ---- */
@@ -750,27 +824,26 @@ function viewSong(song, startAt) {
       if (ln.gap) { ln.el = h('div', { class: 'line gap', text: '♪ 間奏' }); frag.append(ln.el); return; }
       const toks = analyze(ln.text);
       const jp = h('div', { class: 'jp', lang: 'ja' });
-      ln.cs = []; ln.toks = toks; let W = 0;
+      ln.cs = []; ln.toks = toks; ln.tk = []; let W = 0;
       toks.forEach((tk, ti) => {
         const ws = charWeights(tk); let ci = 0;
-        const wEl = tk.sym || tk.plain ? h('span') : h('span', { class: 'w', dataset: { l: i, w: ti } });
+        const word = !(tk.sym || tk.plain), first = ln.cs.length;
+        const wEl = word ? h('span', { class: 'w', dataset: { l: i, w: ti } }) : h('span');
+        const top = word ? h('span', { class: 'wj' }) : wEl;
         for (const part of tk.parts) {
-          const spans = [...part.s].map(ch => { const el = h('span', { class: 'c', text: ch }); const w = ws[ci++] || 0; ln.cs.push({ el, w, at: W }); W += w; return el; });
-          if (part.r) wEl.append(h('ruby', null, ...spans, h('rt', { text: part.r }))); else wEl.append(...spans);
+          const spans = [...part.s].map(ch => { const el = h('span', { class: 'c', text: ch }); const w = ws[ci++] || 0; ln.cs.push({ el, w, at: W, s: 0, e: 0 }); W += w; return el; });
+          if (part.r) top.append(h('ruby', null, ...spans, h('rt', { text: part.r }))); else top.append(...spans);
         }
+        if (word) { wEl.append(top, h('span', { class: 'wr', text: tk.ro })); ln.tk.push({ el: wEl, a: first, b: ln.cs.length - 1 }); }
         jp.append(wEl);
       });
-      ln.W = W || 1;
-      // singing time: up to the next timestamp, but never slower than ~2.2 mora per second
-      ln.dur = Math.max(0.4, Math.min((ln.end - ln.t) * 0.97, ln.W * 0.45 + 0.3));
-      ln.k = -1;
-      const ro = TK.tok ? toks.filter(t => !t.sym).reduce((a, t) => a + (a && !t.glue ? ' ' : '') + t.ro, '') : '';
+      ln.W = W || 1; ln.k = -1;
       ln.zhEl = h('div', { class: 'zh', text: (L.tr && L.tr[ln.text]) || '' });
       ln.el = h('div', { class: 'line', dataset: { i } },
-        h('button', { class: 'go', type: 'button', title: fmt(ln.t) + ' 從這句播放', text: '▶' }), jp,
-        h('div', { class: 'ro', text: ro }), ln.zhEl);
+        h('button', { class: 'go', type: 'button', title: fmt(ln.t) + ' 從這句播放', text: '▶' }), jp, ln.zhEl);
       frag.append(ln.el);
     });
+    if (L.synced) timeChars();
     lyr.replaceChildren(frag);
     lyr.scrollTop = 0;
   }
@@ -826,8 +899,8 @@ function viewSong(song, startAt) {
 
   /* ---- paste own lyrics / tap-sync ---- */
   function openPaste() { $('#pasteText').value = store.get('ylp:my:' + song.id, '') || ''; $('#dlgPaste').showModal(); }
-  const onPasteOk = () => { const v = $('#pasteText').value.trim(); if (!v) return toast('請先貼上歌詞'); store.set('ylp:my:' + song.id, v); S.pick[song.id] = 'mine'; save(); $('#dlgPaste').close(); loadLyrics(false); };
-  const onPasteClear = () => { store.del('ylp:my:' + song.id); if (S.pick[song.id] === 'mine') delete S.pick[song.id]; save(); $('#dlgPaste').close(); loadLyrics(false); };
+  const onPasteOk = () => { const v = $('#pasteText').value.trim(); if (!v) return toast('請先貼上歌詞'); store.set('ylp:my:' + song.id, v); S.pick[skey] = 'mine'; save(); $('#dlgPaste').close(); loadLyrics(false); };
+  const onPasteClear = () => { store.del('ylp:my:' + song.id); if (S.pick[skey] === 'mine') delete S.pick[skey]; save(); $('#dlgPaste').close(); loadLyrics(false); };
   $('#pasteOk').addEventListener('click', onPasteOk); $('#pasteClear').addEventListener('click', onPasteClear);
   function startStamping() {
     const texts = L.lines.map(l => l.text); const st = L.stamping = { texts, times: [], k: 0 };
@@ -837,7 +910,7 @@ function viewSong(song, startAt) {
     const mark = () => { if (!P.ready || st.k >= texts.length) return; st.times[st.k++] = Math.max(0, clock() - 0.15); draw(); if (st.k >= texts.length) finish(); };
     const finish = () => {
       const lrc = st.times.map((t, i) => '[' + String(Math.floor(t / 60)).padStart(2, '0') + ':' + (t % 60).toFixed(2).padStart(5, '0') + '] ' + texts[i]).join('\n');
-      store.set('ylp:my:' + song.id, lrc); S.pick[song.id] = 'mine'; delete S.offset[song.id]; save(); applyOpts(); L.stamping = null; toast('對時完成，已存成「我的歌詞」'); right.replaceChildren(lyr, floatBtn); loadLyrics(false);
+      store.set('ylp:my:' + song.id, lrc); S.pick[skey] = 'mine'; delete S.offset[skey]; save(); applyOpts(); L.stamping = null; toast('對時完成，已存成「我的歌詞」'); right.replaceChildren(lyr, floatBtn); loadLyrics(false);
     };
     st.mark = mark;
     right.replaceChildren(list, h('div', { class: 'stampbar' },
@@ -866,7 +939,7 @@ function viewSong(song, startAt) {
     const i = findLine(lt);
     if (i !== L.cur) {
       const prev = L.lines[L.cur];
-      if (prev && prev.cs) { prev.cs.forEach(c => { c.el.classList.remove('on', 'cur'); }); prev.k = -1; }
+      if (prev && prev.cs) { prev.cs.forEach(c => { c.el.classList.remove('on', 'cur'); }); prev.tk.forEach(w => w.el.classList.remove('sung', 'now')); prev.k = -1; }
       L.lines.forEach((l, j) => { l.el.classList.toggle('past', j < i); l.el.classList.toggle('active', j === i); });
       L.cur = i; if (i !== L.ap) L.ap = -1;
       if (i >= 0) scrollToLine(i);
@@ -874,11 +947,14 @@ function viewSong(song, startAt) {
     if (i < 0) return;
     const ln = L.lines[i]; if (ln.gap) return;
     if (P.state === 1 && o.autoPause && !o.loop && L.ap !== i && lt >= Math.min(ln.end, ln.t + ln.dur + 0.5) - 0.06) { L.ap = i; P.player.pauseVideo(); }
-    const target = clamp((lt - ln.t) / ln.dur, 0, 1) * ln.W, cs = ln.cs;
-    let k = 0; while (k < cs.length - 1 && cs[k].at + cs[k].w <= target) k++;
-    if (target >= ln.W) k = cs.length;
-    if (k !== ln.k) { cs.forEach((c, j) => { c.el.classList.toggle('on', j < k); c.el.classList.toggle('cur', j === k); }); ln.k = k; }
-    if (k < cs.length && cs[k].w) cs[k].el.style.setProperty('--p', Math.round(clamp((target - cs[k].at) / cs[k].w, 0, 1) * 100) + '%');
+    const cs = ln.cs;
+    let k = 0; while (k < cs.length && cs[k].e <= lt) k++;
+    if (k !== ln.k) {
+      cs.forEach((c, j) => { c.el.classList.toggle('on', j < k); c.el.classList.toggle('cur', j === k); });
+      ln.tk.forEach(w => { w.el.classList.toggle('sung', w.b < k); w.el.classList.toggle('now', w.a <= k && k <= w.b); });
+      ln.k = k;
+    }
+    if (k < cs.length) { const c = cs[k]; c.el.style.setProperty('--p', Math.round(clamp((lt - c.s) / Math.max(0.01, c.e - c.s), 0, 1) * 100) + '%'); }
   }
   raf = requestAnimationFrame(tick);
 
