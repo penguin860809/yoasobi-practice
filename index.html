@@ -656,6 +656,7 @@ function viewSong(song, startAt) {
   const verSel = h('select', { class: 'sel', 'aria-label': '歌詞版本', onchange: e => choose(e.target.value, true) });
   const hint = h('p', { class: 'note' });
   const dictNote = h('p', { class: 'note' });
+  const trNote = h('p', { class: 'note' });
   const lyr = h('div', { id: 'lyr' });
   const floatBtn = h('div', { class: 'float' }, h('button', { type: 'button', text: '回到目前歌詞', onclick: () => { L.userScroll = 0; scrollToLine(L.cur, true); floatBtn.classList.remove('show'); } }));
   const right = h('div', { class: 'right' }, lyr, floatBtn);
@@ -680,7 +681,7 @@ function viewSong(song, startAt) {
           h('button', { class: 'sw', type: 'button', text: 'A−', title: '字小一點', onclick: () => { o.fs = clamp(o.fs - 2, -8, 16); save(); applyOpts(); } }),
           h('button', { class: 'sw', type: 'button', text: 'A＋', title: '字大一點', onclick: () => { o.fs = clamp(o.fs + 2, -8, 16); save(); applyOpts(); } })),
         h('div', { class: 'row' }, h('span', { class: 'note', style: 'margin:0', text: '速度' }), rateBtns),
-        dictNote),
+        dictNote, trNote),
       h('details', { class: 'panel', open: innerWidth > 900 },
         h('summary', { text: '歌詞對時與來源' }),
         h('div', { class: 'row' }, offBtn(-0.5), offBtn(-0.1), offLbl, offBtn(0.1), offBtn(0.5), bAlign,
@@ -885,15 +886,20 @@ function viewSong(song, startAt) {
     const todo = [...new Set(L.lines.filter(l => !l.gap && !L.tr[l.text]).map(l => l.text))];
     if (!todo.length) return;
     trBusy = true;
+    trNote.replaceChildren('正在翻譯…');
     try {
       for (let i = 0; i < todo.length && !dead; i += 6) {
         const chunk = todo.slice(i, i + 6);
-        let out = (await gtx(chunk.join('\n'))).split('\n').map(x => x.trim()).filter(Boolean);
-        if (out.length !== chunk.length) { out = []; for (const c of chunk) out.push(await gtx(c)); }
+        const out = await translateMany(chunk);
         chunk.forEach((c, j) => { L.tr[c] = out[j]; });
         paint(); store.set(key, L.tr);
       }
-    } catch (e) { toast('中文對照暫時無法取得（翻譯服務沒有回應）'); }
+      trNote.replaceChildren('中文對照為機器翻譯，僅供參考。');
+    } catch (e) {
+      trNote.replaceChildren('中文翻譯服務目前都沒有回應（免費服務有每日用量限制，行動網路較容易遇到）。',
+        h('button', { class: 'sw', type: 'button', style: 'margin-left:6px', text: '再試一次', onclick: () => { TRANSLATORS.forEach(t => { t.fails = 0; }); translateAll(); } }),
+        ' 也可以換用 Wi-Fi 再試，已翻好的句子會保留。');
+    }
     trBusy = false;
   }
 
@@ -974,7 +980,10 @@ function viewSong(song, startAt) {
   window.addEventListener('resize', onResize);
 
   loadLyrics(false);
+  pauseSong = () => { if (P.ready && P.state === 1) { P.player.pauseVideo(); return true; } return false; };
+  resumeSong = () => { if (P.ready && !dead) P.player.playVideo(); };
   cleanup = () => {
+    pauseSong = resumeSong = null; popResume = false;
     dead = true; cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize);
     $('#pasteOk').removeEventListener('click', onPasteOk); $('#pasteClear').removeEventListener('click', onPasteClear);
     try { P.player && P.player.destroy && P.player.destroy(); } catch (e) {}
@@ -984,18 +993,72 @@ function viewSong(song, startAt) {
 /* =========================================================
    Machine translation (ja -> zh-TW), word popup, vocabulary
    ========================================================= */
-async function gtx(text) {
-  const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=ja&tl=zh-TW&dt=t&q=' + encodeURIComponent(text));
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  const d = await r.json();
-  return d[0].map(x => x[0]).join('');
+/* Free translation services are rate-limited per network address, and mobile networks share addresses,
+   so one service alone often answers "quota used up". Try several in turn and remember which ones are down. */
+const tsig = () => (window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(9000) } : {});
+const unent = t => t.replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+const TRANSLATORS = [
+  { id: 'google', multi: true, fails: 0, async run(text) {
+      const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=ja&tl=zh-TW&dt=t&q=' + encodeURIComponent(text), tsig());
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json(); return ((d && d[0]) || []).map(x => (x && x[0]) || '').join(''); } },
+  { id: 'google2', multi: true, fails: 0, async run(text) {
+      const r = await fetch('https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=ja&tl=zh-TW&q=' + encodeURIComponent(text), tsig());
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      return String(Array.isArray(d) ? (Array.isArray(d[0]) ? d[0][0] : d[0]) || '' : (d && d.sentences ? d.sentences.map(x => x.trans || '').join('') : '')); } },
+  { id: 'mymemory', multi: false, fails: 0, async run(text) {
+      const r = await fetch('https://api.mymemory.translated.net/get?langpair=' + encodeURIComponent('ja|zh-TW') + '&q=' + encodeURIComponent(text), tsig());
+      const d = await r.json(), t = d && d.responseData && d.responseData.translatedText;
+      if (+d.responseStatus !== 200 || !t || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(t)) throw new Error('mymemory');
+      return unent(t); } },
+];
+/* translate an array of short texts; resolves to an array of the same length, or throws when every service refuses */
+async function translateMany(texts) {
+  for (const tr of TRANSLATORS) {
+    if (tr.fails >= 2) continue;
+    try {
+      let out = null;
+      if (tr.multi && texts.length > 1) {
+        const got = (await tr.run(texts.join('\n'))).split('\n').map(x => x.trim()).filter(Boolean);
+        if (got.length === texts.length) out = got;
+      }
+      if (!out) { out = []; for (const t of texts) { const z = (await tr.run(t)).trim(); if (!z) throw new Error('empty'); out.push(z); } }
+      tr.fails = 0; return out;
+    } catch (e) { tr.fails++; }
+  }
+  setTimeout(() => TRANSLATORS.forEach(t => { t.fails = 0; }), 60000);   // let them be tried again in a minute
+  throw new Error('all translators failed');
 }
+const gtx = async text => (await translateMany([text]))[0];
 const rubyOf = parts => parts.map(p => p.r ? h('ruby', null, p.s, h('rt', { text: p.r })) : p.s);
-function speak(text) { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { toast('這個瀏覽器不支援語音朗讀'); } }
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let jaVoice = null, lastUtter = null;
+function pickVoice() { try { const vs = speechSynthesis.getVoices(), ja = v => /^ja([-_]|$)/i.test(v.lang); jaVoice = vs.find(v => ja(v) && v.localService) || vs.find(ja) || null; } catch (e) {} }
+if ('speechSynthesis' in window) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} }
+function speak(text) {
+  if (!('speechSynthesis' in window)) return toast('這個瀏覽器不支援語音朗讀');
+  if (pauseSong) pauseSong();                        // the song would drown the voice out
+  try {
+    if (!jaVoice) pickVoice();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP'; if (jaVoice) u.voice = jaVoice; u.rate = 0.8; u.volume = 1;
+    let started = false;
+    u.onstart = () => { started = true; };
+    u.onerror = e => { if (!/interrupted|cancel/i.test(e.error || '')) toast('朗讀失敗，請再按一次'); };
+    lastUtter = u;                                   // keep a reference, or Safari may drop it mid-speech
+    const go = () => { try { if (speechSynthesis.paused) speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) {} };
+    // Safari swallows an utterance queued right after cancel(), so only cancel when something is really playing
+    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 120); } else go();
+    setTimeout(() => { if (!started) toast(IS_IOS ? '沒有聲音？請關掉 iPhone 的靜音模式（側邊開關），並確認已安裝日文語音' : '沒有聲音？請確認裝置有日文語音'); }, 1800);
+  } catch (e) { toast('這個瀏覽器不支援語音朗讀'); }
+}
+let pauseSong = null, resumeSong = null, popResume = false;   // set by the song view
 let popEl = null, popWord = null;
-function closePop() { if (popEl) { popEl.remove(); popEl = null; } if (popWord) { popWord.classList.remove('sel'); popWord = null; } }
+function closePop() { if (popEl) { popEl.remove(); popEl = null; if (popResume && resumeSong) resumeSong(); popResume = false; } if (popWord) { popWord.classList.remove('sel'); popWord = null; } }
 function openPop(anchor, tk, song, at) {
-  closePop(); popWord = anchor; anchor.classList.add('sel');
+  const keep = popResume; popResume = false; closePop(); popWord = anchor; anchor.classList.add('sel');
+  popResume = keep || !!(pauseSong && pauseSong());   // pause while a word is being studied, carry on when the card closes
   const base = tk.base || tk.s, key = base + '|' + (tk.r || '');
   const zhBox = h('div', { class: 'pz' }, h('small', { text: '中文（機器翻譯）' }), h('span', { text: '查詢中…' }));
   const saved = () => S.vocab.some(v => v.k === key);
@@ -1013,6 +1076,7 @@ function openPop(anchor, tk, song, at) {
       h('button', { class: 'alt', type: 'button', text: '🔊 發音', onclick: () => speak(tk.s) }),
       h('a', { class: 'alt', href: 'https://jisho.org/search/' + encodeURIComponent(base), target: '_blank', rel: 'noopener', text: '字典' }),
       h('a', { class: 'alt', href: 'https://translate.google.com/?sl=ja&tl=zh-TW&text=' + encodeURIComponent(base), target: '_blank', rel: 'noopener', text: 'Google 翻譯' })));
+  if (IS_IOS) popEl.append(h('div', { class: 'pm', style: 'margin-top:8px', text: '聽不到發音？請關掉 iPhone 的靜音模式（側邊開關）。' }));
   document.body.append(popEl);
   const r = anchor.getBoundingClientRect(), pw = popEl.offsetWidth, ph = popEl.offsetHeight;
   popEl.style.left = clamp(r.left + r.width / 2 - pw / 2, 10, innerWidth - pw - 10) + 'px';
