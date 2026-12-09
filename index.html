@@ -859,7 +859,7 @@ function viewSong(song, startAt) {
     const real = L.lines.filter(l => !l.gap);
     const rate = l => { const g = l.end - l.t; return l.W >= 4 && g > 0.8 && g < 12 ? l.W / g : null; };   // mora per second
     const rates = real.map(rate);
-    const pct = arr => { const a = arr.filter(v => v != null).sort((x, y) => x - y); return a.length >= 4 ? a[Math.min(a.length - 1, Math.floor(a.length * 0.7))] : null; };
+    const pct = arr => { const a = arr.filter(v => v != null).sort((x, y) => x - y); return a.length >= 4 ? a[Math.min(a.length - 1, Math.floor(a.length * 0.5))] : null; };
     const global = clamp(pct(rates) || 6, 3, 14);
     real.forEach((ln, i) => {
       const cs = ln.cs, gap = Math.max(0.3, ln.end - ln.t);
@@ -877,7 +877,7 @@ function viewSong(song, startAt) {
       } else {
         const R = clamp(pct(rates.slice(Math.max(0, i - 5), i + 6)) || global, 3, 14);
         // a line that runs straight into the next one is sung through; one followed by a pause ends early
-        const dur = ln.W / gap >= R * 0.6 ? gap * 0.97 : Math.min(gap * 0.97, ln.W / R * 1.1 + 0.25);
+        const dur = ln.W / gap >= R * 0.7 ? gap * 0.94 : Math.min(gap * 0.94, ln.W / R * 1.1 + 0.15);   // constants fitted to measured word onsets
         if (cs.length) spread(0, cs.length - 1, ln.t, ln.t + Math.max(0.3, dur));
         ln.exact = false;
       }
