@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOASOBI 練歌房｜邊聽邊學日文</title>
+<meta name="description" content="YOASOBI 全部日文歌曲的練習本：官方 MV 邊播邊逐字標示歌詞，附振假名、羅馬拼音、中文對照、點字查詢與生字本。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#0a0f22; --bg2:#10173a; --panel:#161d40; --panel2:#1d2550; --line:#2a3364;
+  --fg:#eef1ff; --mut:#9aa3cf; --dim:#626c9c;
+  --acc:#ff7a90; --acc2:#7cc8ff; --gold:#ffd27a; --ok:#7be0b0;
+  --r:14px; --fs:26;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:
+  radial-gradient(900px 500px at 85% -10%,#27307a 0%,transparent 60%),
+  radial-gradient(700px 400px at -10% 110%,#3a1f55 0%,transparent 60%),var(--bg);
+  background-attachment:fixed;color:var(--fg);
+  font-family:"Noto Sans JP","Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--acc2)}
+.top{height:54px;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);
+  background:rgba(10,15,34,.8);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.brand{font-weight:900;letter-spacing:.04em;font-size:17px;text-decoration:none;color:var(--fg);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.brand i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 12%,var(--gold) 13% 45%,var(--acc) 100%);box-shadow:0 0 16px rgba(255,122,144,.6)}
+.top nav{margin-left:auto;display:flex;gap:4px}
+.top nav a,.top nav button{padding:7px 12px;border-radius:999px;text-decoration:none;color:var(--mut);font-size:14px;font-weight:500}
+.top nav a.on{background:var(--panel2);color:var(--fg)}
+.top nav a:hover,.top nav button:hover{color:var(--fg)}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 80px}
+.banner{background:#3a2430;border:1px solid #7a3d4d;color:#ffd9df;padding:10px 14px;border-radius:12px;margin:0 0 16px;font-size:14px}
+
+/* ---------- library ---------- */
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 24px;margin-bottom:18px}
+.hero h1{margin:0;font-size:clamp(24px,4vw,36px);font-weight:900;letter-spacing:.02em}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:var(--mut);font-size:14px;max-width:560px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px;align-items:center}
+.tools input[type=search]{flex:1 1 220px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 16px;outline:none}
+.tools input[type=search]:focus{border-color:var(--acc2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:7px 13px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--mut);font-size:13px;white-space:nowrap}
+.chip.on{background:var(--fg);color:#0a0f22;border-color:var(--fg);font-weight:700}
+select.chip{appearance:none;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 14px) 55%,calc(100% - 9px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--acc2)}
+.thumb{aspect-ratio:16/9;background:linear-gradient(135deg,#232b63,#3b2358);position:relative;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .no{position:absolute;left:8px;top:8px;background:rgba(10,15,34,.75);border-radius:999px;font-size:11px;padding:2px 8px;color:var(--mut)}
+.thumb .len{position:absolute;right:8px;bottom:8px;background:rgba(10,15,34,.8);border-radius:6px;font-size:11px;padding:1px 6px}
+.card .body{padding:11px 13px 13px;display:flex;flex-direction:column;gap:2px;flex:1}
+.card .kana{font-size:11px;color:var(--mut);letter-spacing:.05em;min-height:16px}
+.card .ti{font-weight:700;font-size:17px;line-height:1.3}
+.card .zh{font-size:12.5px;color:var(--mut)}
+.card .meta{margin-top:auto;padding-top:8px;display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--dim);flex-wrap:wrap}
+.tag{border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mut)}
+.tag.done{border-color:#2c6b55;color:var(--ok)}
+.fav{position:absolute;right:6px;top:6px;width:34px;height:34px;border-radius:50%;background:rgba(10,15,34,.7);color:#fff;font-size:17px;line-height:34px;text-align:center}
+.fav.on{color:var(--gold)}
+.card.add{align-items:center;justify-content:center;min-height:210px;border-style:dashed;color:var(--mut);gap:6px;font-size:14px}
+.card.add b{font-size:30px;font-weight:400;line-height:1}
+.empty{color:var(--mut);padding:40px 0;text-align:center}
+
+/* ---------- player ---------- */
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);height:calc(100dvh - 54px)}
+.left{padding:16px 16px 20px 18px;overflow-y:auto;border-right:1px solid var(--line)}
+.right{position:relative;min-height:0;display:flex;flex-direction:column}
+.songhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.songhead a.back{color:var(--mut);text-decoration:none;font-size:14px}
+.songhead h2{margin:0;font-size:22px;font-weight:900}
+.songhead span{color:var(--mut);font-size:13px}
+.video{aspect-ratio:16/9;background:#000;border-radius:var(--r);overflow:hidden;position:relative;border:1px solid var(--line)}
+.video iframe,.video #yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video .verr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;gap:8px;background:#0b0f20;font-size:14px;color:var(--mut)}
+.seek{display:flex;align-items:center;gap:10px;margin:10px 2px 6px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.seek input{flex:1;accent-color:var(--acc);min-width:0}
+.transport{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.tb{height:42px;min-width:42px;padding:0 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.tb:hover{border-color:var(--acc2)}
+.tb.big{width:54px;height:54px;background:var(--acc);border-color:var(--acc);color:#1b0b12;font-size:20px}
+.tb.on{background:var(--acc2);border-color:var(--acc2);color:#07203a;font-weight:700}
+.tb svg{width:18px;height:18px;fill:currentColor}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-top:12px}
+.panel h3{margin:0 0 8px;font-size:12px;color:var(--mut);font-weight:500;letter-spacing:.08em}
+.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.row + .row{margin-top:8px}
+.sw{padding:7px 12px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-size:13px;color:var(--mut)}
+.sw.on{background:var(--fg);color:#0a0f22;border-color:var(--fg);font-weight:700}
+.sw:disabled{opacity:.5;cursor:default}
+.off{font-variant-numeric:tabular-nums;min-width:74px;text-align:center;font-size:14px;font-weight:700}
+.note{font-size:12px;color:var(--mut);margin:8px 0 0}
+.note.warn{color:var(--gold)}
+select.sel{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px;max-width:100%;min-width:0;flex:1}
+details.panel summary{cursor:pointer;font-size:13px;color:var(--mut);list-style:none}
+details.panel summary::-webkit-details-marker{display:none}
+details.panel summary::before{content:"＋ "}
+details.panel[open] summary::before{content:"－ "}
+details.panel[open] summary{margin-bottom:10px}
+
+#lyr{flex:1;overflow-y:auto;padding:26px 22px 45vh;scroll-behavior:smooth;position:relative}
+.lstat{color:var(--mut);padding:30px 10px;text-align:center;font-size:14px}
+.lstat button{margin-top:10px}
+.line{position:relative;padding:8px 12px 8px 40px;border-radius:12px;font-size:calc(var(--fs)*1px);font-weight:700;line-height:1.5;color:var(--fg);opacity:.62;transition:opacity .2s,background .2s;cursor:pointer}
+.line.gap{font-size:14px;font-weight:400;color:var(--dim);padding-top:4px;padding-bottom:4px;cursor:default}
+.furi .line .jp{line-height:2.05}
+.line.past{opacity:.34}
+.line.active{opacity:1;background:rgba(255,255,255,.06)}
+.line .go{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;font-size:11px;color:var(--dim);display:flex;align-items:center;justify-content:center}
+.line:hover .go,.line.active .go{color:var(--acc2);background:rgba(124,200,255,.12)}
+.line .jp{word-break:break-all}
+.w{border-radius:5px;transition:background .12s}
+.w:hover{background:rgba(124,200,255,.2)}
+.w.sel{background:rgba(255,210,122,.28)}
+rt{font-size:.42em;font-weight:500;color:var(--mut);user-select:none;letter-spacing:0}
+.line.active rt{color:#ffd0d8}
+#lyr:not(.furi) rt{display:none}
+.c.on{color:var(--acc)}
+.c.cur{background:linear-gradient(90deg,var(--acc) var(--p,0%),var(--fg) var(--p,0%));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--acc)}
+.ro,.zh{font-size:max(12.5px,.5em);font-weight:400;line-height:1.5;margin-top:2px}
+.ro{color:var(--acc2);letter-spacing:.02em}
+.zh{color:var(--gold)}
+#lyr:not(.showro) .ro,#lyr:not(.showzh) .zh{display:none}
+#lyr.mask .line:not(.past):not(.active) .jp,#lyr.mask .line:not(.past):not(.active) .ro,#lyr.mask .line:not(.past):not(.active) .zh{filter:blur(7px)}
+#lyr.mask .line.active .c:not(.on):not(.cur){opacity:.12}
+#lyr.aligning .line{outline:1px dashed var(--gold);outline-offset:-3px}
+.float{position:absolute;right:16px;bottom:16px;z-index:5;display:none}
+.float.show{display:block}
+.float button{background:var(--acc);color:#1b0b12;font-weight:700;border-radius:999px;padding:9px 16px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+
+/* stamping (tap-sync) */
+.stamp{padding:18px 22px;overflow-y:auto;flex:1}
+.stamp .sline{padding:6px 10px;border-radius:8px;color:var(--mut);font-size:17px}
+.stamp .sline.done{color:var(--ok)}
+.stamp .sline.next{background:rgba(255,210,122,.16);color:var(--fg);font-weight:700}
+.stamp .sline small{font-variant-numeric:tabular-nums;color:var(--dim);margin-right:8px;font-weight:400}
+.stampbar{padding:12px 22px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--bg2)}
+
+/* word popup */
+.pop{position:fixed;z-index:40;width:min(320px,calc(100vw - 20px));background:#f8f9ff;color:#151a36;border-radius:16px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.55);font-size:14px}
+.pop .ps{font-size:26px;font-weight:900;line-height:1.7}
+.pop .ps rt{color:#6a70a0;font-size:.45em;display:revert!important}
+.pop .pr{color:#3b57c9;font-weight:500}
+.pop .pm{color:#555d88;font-size:12.5px;margin-top:2px}
+.pop .pz{margin-top:8px;padding:8px 10px;background:#e9ecff;border-radius:10px;min-height:36px}
+.pop .pz small{display:block;color:#7a81a8;font-size:11px}
+.pop .pa{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pop .pa button,.pop .pa a{background:#151a36;color:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;text-decoration:none}
+.pop .pa .alt{background:#dfe3fb;color:#151a36}
+.pop .px{position:absolute;right:8px;top:6px;width:30px;height:30px;font-size:18px;color:#7a81a8}
+
+/* vocab */
+.vtools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;align-items:center}
+.vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.vc{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;position:relative}
+.vc .vs{font-size:24px;font-weight:900;line-height:1.9}
+.vc .vs rt{display:revert}
+.vc .vr{color:var(--acc2);font-size:13px}
+.vc .vz{color:var(--gold);margin-top:4px;min-height:21px}
+.vc .vm{color:var(--dim);font-size:12px;margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vc .vx{position:absolute;right:6px;top:4px;width:30px;height:30px;color:var(--dim);font-size:17px}
+.hide-r .vc rt,.hide-r .vc .vr{visibility:hidden}
+.hide-z .vc .vz{visibility:hidden}
+.vc:hover rt,.vc:hover .vr,.vc:hover .vz{visibility:visible}
+
+/* dialogs & toast */
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:18px;padding:20px 22px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px)}
+dialog::backdrop{background:rgba(5,8,20,.7)}
+dialog h3{margin:0 0 10px;font-size:18px}
+dialog p,dialog li{font-size:14px;color:var(--mut)}
+dialog ul{padding-left:20px;margin:8px 0}
+dialog label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+dialog input[type=text],dialog textarea{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;outline:none}
+dialog textarea{min-height:200px;resize:vertical;font-size:13px;line-height:1.5}
+dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.btn{padding:9px 16px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:14px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1b0b12;font-weight:700}
+kbd{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px;font-family:inherit}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#f8f9ff;color:#151a36;padding:9px 16px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;transition:all .25s;z-index:60;max-width:calc(100vw - 30px);text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:900px){
+  .top{height:48px;padding:0 12px}
+  .brand span{display:none}
+  .stage{display:flex;flex-direction:column;height:calc(100dvh - 48px)}
+  .left{padding:8px 10px 10px;border-right:0;border-bottom:1px solid var(--line);flex:none;max-height:66dvh;overflow-y:auto}
+  .songhead{margin-bottom:6px}.songhead h2{font-size:17px}
+  .video{border-radius:10px;max-height:30dvh;margin:0 auto;aspect-ratio:16/9;max-width:calc(30dvh*16/9)}
+  .seek{margin:6px 2px 4px}
+  .tb{height:38px;min-width:38px;padding:0 10px}.tb.big{width:46px;height:46px}
+  .tb .lbl{display:none}
+  .panel{padding:9px 12px;margin-top:8px}
+  details.panel:not([open]){display:inline-block;margin-right:6px;padding:7px 12px;border-radius:999px}
+  .songhead span{display:none}
+  .right{flex:1}
+  #lyr{padding:14px 10px 40vh}
+  .line{padding-left:34px}
+  :root{--fs:21}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home"><i></i>YOASOBI 練歌房<span style="color:var(--mut);font-weight:500;font-size:12px">邊聽邊學日文</span></a>
+  <nav>
+    <a href="#home" data-nav="home">歌單</a>
+    <a href="#vocab" data-nav="vocab">生字本</a>
+    <button id="helpBtn" type="button">說明</button>
+  </nav>
+</header>
+<main id="app"></main>
+
+<dialog id="dlgHelp">
+  <h3>使用說明</h3>
+  <ul>
+    <li>在歌單選一首歌，影片（YOASOBI 官方 YouTube MV）播放時，右側歌詞會逐句、逐字跟著上色。</li>
+    <li><b>歌詞來源</b>：播放時即時從公開歌詞庫 LRCLIB 取得「逐句時間」的同步歌詞；<b>逐字位置是依每個字的讀音長度推算</b>，不是人工逐字校對，快歌會有些微誤差。</li>
+    <li>MV 與歌詞音源的前奏長度若不同，請用「歌詞對時」：按 ±，或按「點歌詞對時」後在唱到那句的瞬間點那一句。</li>
+    <li>點歌詞中的<b>單字</b>可看讀音、詞性、中文，並加入生字本；點每句左邊的 ▶ 從那句開始播。</li>
+    <li>「每句暫停」適合跟讀（shadowing）；「單句循環」適合反覆聽同一句；「先聽再看」會先遮住還沒唱到的字。</li>
+    <li>快捷鍵：<kbd>空白</kbd> 播放/暫停、<kbd>←</kbd><kbd>→</kbd> 上/下一句、<kbd>R</kbd> 重聽這句、<kbd>L</kbd> 單句循環。</li>
+    <li>中文對照與單字解釋為機器翻譯，僅供參考。所有設定、生字本只存在你這台裝置的瀏覽器裡。</li>
+  </ul>
+  <div class="acts"><button class="btn pri" data-close>知道了</button></div>
+</dialog>
+
+<dialog id="dlgAdd">
+  <h3>新增歌曲</h3>
+  <p>貼上 YouTube 連結與歌名，就能用同一套工具練習（例如 THE FIRST TAKE、Live 版，或日後的新歌）。</p>
+  <label>歌名（日文原名，搜尋歌詞用）</label><input type="text" id="addTitle" placeholder="例：群青">
+  <label>YouTube 連結或影片 ID</label><input type="text" id="addUrl" placeholder="https://www.youtube.com/watch?v=…">
+  <label>歌手</label><input type="text" id="addArtist" value="YOASOBI">
+  <div class="acts"><button class="btn" data-close>取消</button><button class="btn pri" id="addOk">加入歌單</button></div>
+</dialog>
+
+<dialog id="dlgPaste">
+  <h3>使用自己的歌詞</h3>
+  <p>貼上 LRC 格式（每行開頭有 <kbd>[mm:ss.xx]</kbd>）就會直接同步。若貼上的是沒有時間的純文字，接著會進入「逐句對時」，邊聽邊按鍵幫每句標上時間。內容只存在你的瀏覽器。</p>
+  <textarea id="pasteText" placeholder="[00:12.30] …"></textarea>
+  <div class="acts"><button class="btn" id="pasteClear">移除我的歌詞</button><button class="btn" data-close>取消</button><button class="btn pri" id="pasteOk">使用</button></div>
+</dialog>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   歌單：YOASOBI 官方頻道「Music Video」播放清單中的全部日文版 MV（不含 English Ver.）
+   d = MV 長度(秒)。歌詞不內建，播放時向 LRCLIB 查詢。
+   ========================================================= */
+const SONGS = [
+  {id:'killa',      t:'KILLA',            kana:'キラ',                 zh:'',               v:'K52lKbQymHg', d:194},
+  {id:'sakihokore', t:'咲き誇れ',         kana:'さきほこれ',           zh:'盛開吧',         v:'qwYhKlY4Tx0', d:267, tie:'NHK 晨間劇《ブラッサム》'},
+  {id:'orion',      t:'オリオン',         kana:'オリオン',             zh:'獵戶座',         v:'EjaQdBcF6K4', d:225, tie:'Overwatch'},
+  {id:'baby',       t:'BABY',             kana:'ベイビー',             zh:'',               v:'tWqZxTAy7rU', d:240},
+  {id:'adrena',     t:'アドレナ',         kana:'アドレナ',             zh:'腎上腺素',       v:'ARqP5ohiubY', d:189},
+  {id:'gekijou',    t:'劇上',             kana:'げきじょう',           zh:'舞台之上',       v:'GuIkxXiVHps', d:206},
+  {id:'watchme',    t:'Watch me!',        kana:'ウォッチミー',         zh:'看著我！',       v:'evtoG-4dLM4', d:187, y:2025, tie:'《魔女守護者》OP'},
+  {id:'players',    t:'PLAYERS',          kana:'プレイヤーズ',         zh:'玩家們',         v:'ZfR_FP_7w00', d:217, y:2025, tie:'PlayStation'},
+  {id:'newme',      t:'New me',           kana:'ニューミー',           zh:'全新的我',       v:'HRlW6yZo6Kc', d:210, y:2024},
+  {id:'monotone',   t:'モノトーン',       kana:'モノトーン',           zh:'單色',           v:'sJ-2X3rHtXw', d:218, y:2024, tie:'電影《ふれる。》'},
+  {id:'undead',     t:'UNDEAD',           kana:'アンデッド',           zh:'不死',           v:'Jj1_mfUzjOs', d:187, y:2024, tie:'《物語》系列'},
+  {id:'butai',      t:'舞台に立って',     kana:'ぶたいにたって',       zh:'站上舞台',       v:'GWDzKel_vuQ', d:216, y:2024, tie:'NHK 運動主題曲'},
+  {id:'heartbeat',  t:'HEART BEAT',       kana:'ハートビート',         zh:'心跳',           v:'ZSr3P-Rn6x0', d:375, y:2023, tie:'NHK 18祭'},
+  {id:'biribiri',   t:'Biri-Biri',        kana:'ビリビリ',             zh:'麻麻電電',       v:'shZyg5VFI1Y', d:192, y:2023, tie:'寶可夢 朱／紫'},
+  {id:'yuusha',     t:'勇者',             kana:'ゆうしゃ',             zh:'勇者',           v:'OIBODIPC_8Y', d:204, y:2023, tie:'《葬送的芙莉蓮》OP'},
+  {id:'idol',       t:'アイドル',         kana:'アイドル',             zh:'偶像',           v:'ZRtdQ81jPUQ', d:226, y:2023, tie:'《我推的孩子》OP'},
+  {id:'seventeen',  t:'セブンティーン',   kana:'セブンティーン',       zh:'十七歲',         v:'0yoM7ETNPIY', d:217, y:2023},
+  {id:'manimani',   t:'海のまにまに',     kana:'うみのまにまに',       zh:'隨著海浪',       v:'7G0ovtPqHnI', d:292, y:2022},
+  {id:'adventure',  t:'アドベンチャー',   kana:'アドベンチャー',       zh:'冒險',           v:'Av3xaZkVpJs', d:228, y:2023},
+  {id:'sukida',     t:'好きだ',           kana:'すきだ',               zh:'喜歡你',         v:'WQ6ePunO8uY', d:232, y:2022},
+  {id:'shukufuku',  t:'祝福',             kana:'しゅくふく',           zh:'祝福',           v:'3eytpBOkOFA', d:198, y:2022, tie:'《鋼彈 水星的魔女》OP'},
+  {id:'mister',     t:'ミスター',         kana:'ミスター',             zh:'先生',           v:'2-c0DFt6vK4', d:209, y:2022},
+  {id:'moshimo',    t:'もしも命が描けたら', kana:'もしもいのちがえがけたら', zh:'如果能描繪生命', v:'I0kytvnHG-Q', d:203, y:2021},
+  {id:'tsubame',    t:'ツバメ',           kana:'ツバメ',               zh:'燕子',           v:'qDL3zhB8-MM', d:230, y:2021, tie:'NHK SDGs'},
+  {id:'mousukoshi', t:'もう少しだけ',     kana:'もうすこしだけ',       zh:'再一點點就好',   v:'K1Tz2yNmamI', d:220, y:2021},
+  {id:'taisho',     t:'大正浪漫',         kana:'たいしょうろまん',     zh:'大正浪漫',       v:'wJQ9ig_d8yY', d:180, y:2021},
+  {id:'loveletter', t:'ラブレター',       kana:'ラブレター',           zh:'情書',           v:'mnta9Pp2LqA', d:220, y:2021},
+  {id:'sangenshoku',t:'三原色',           kana:'さんげんしょく',       zh:'三原色',         v:'nhOhFOoURnE', d:227, y:2021},
+  {id:'suisei',     t:'優しい彗星',       kana:'やさしいすいせい',     zh:'溫柔的彗星',     v:'VyvhvlYvRnc', d:220, y:2021, tie:'《BEASTARS》ED'},
+  {id:'encore',     t:'アンコール',       kana:'アンコール',           zh:'安可',           v:'vcGbefQBvJ4', d:282, y:2021},
+  {id:'kaibutsu',   t:'怪物',             kana:'かいぶつ',             zh:'怪物',           v:'dy90tA3TT1c', d:209, y:2021, tie:'《BEASTARS》OP'},
+  {id:'haruka',     t:'ハルカ',           kana:'ハルカ',               zh:'遙',             v:'vd3IlOjSUGQ', d:245, y:2020},
+  {id:'gunjou',     t:'群青',             kana:'ぐんじょう',           zh:'群青',           v:'Y4nEEZwckuU', d:263, y:2020},
+  {id:'tabun',      t:'たぶん',           kana:'たぶん',               zh:'大概',           v:'8iuLXODzL04', d:264, y:2020},
+  {id:'halzion',    t:'ハルジオン',       kana:'ハルジオン',           zh:'春紫菀',         v:'kzdJkT4kp-A', d:203, y:2020},
+  {id:'anoyume',    t:'あの夢をなぞって', kana:'あのゆめをなぞって',   zh:'描摹那個夢',     v:'sAuEeM_6zpk', d:240, y:2020},
+  {id:'yoru',       t:'夜に駆ける',       kana:'よるにかける',         zh:'向夜晚奔去',     v:'x8VYWazR5mE', d:276, y:2019},
+];
+SONGS.forEach((s, i) => { s.no = SONGS.length - i; });
+
+/* ---------- tiny helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'dataset') Object.assign(e.dataset, v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) e.append(k);
+  return e;
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+
+/* ---------- persistent state ---------- */
+const S = Object.assign({ fav: {}, stats: {}, offset: {}, pick: {}, vocab: [], custom: [],
+  opts: { furi: true, ro: false, zh: false, mask: false, fs: 0, rate: 1, loop: false, autoPause: false } }, store.get('ylp:v1', {}));
+S.opts = Object.assign({ furi: true, ro: false, zh: false, mask: false, fs: 0, rate: 1, loop: false, autoPause: false }, S.opts);
+const save = () => store.set('ylp:v1', S);
+const allSongs = () => [...S.custom, ...SONGS];
+const songById = id => allSongs().find(s => s.id === id);
+
+/* =========================================================
+   Japanese text utilities (kana, romaji, furigana)
+   ========================================================= */
+const KANJI = /[㐀-鿿々〆]/;
+const isKana = ch => /[ぁ-ゟァ-ヿ]/.test(ch);
+const k2h = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const SMALL = /[ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ]/g;
+const moraOf = kana => kana.replace(SMALL, '').length;
+const RO = {}; const DI = {};
+(function () {
+  const rows = { '': 'あいうえお', k: 'かきくけこ', s: 'さしすせそ', t: 'たちつてと', n: 'なにぬねの', h: 'はひふへほ', m: 'まみむめも', r: 'らりるれろ', g: 'がぎぐげご', z: 'ざじずぜぞ', d: 'だぢづでど', b: 'ばびぶべぼ', p: 'ぱぴぷぺぽ' };
+  const V = 'aiueo';
+  for (const c in rows) [...rows[c]].forEach((k, i) => { RO[k] = c + V[i]; });
+  Object.assign(RO, { し: 'shi', ち: 'chi', つ: 'tsu', ふ: 'fu', じ: 'ji', ぢ: 'ji', づ: 'zu', や: 'ya', ゆ: 'yu', よ: 'yo', わ: 'wa', を: 'o', ん: 'n', ゔ: 'vu', ぁ: 'a', ぃ: 'i', ぅ: 'u', ぇ: 'e', ぉ: 'o', ゃ: 'ya', ゅ: 'yu', ょ: 'yo', ゎ: 'wa' });
+  const ys = { ゃ: 'a', ゅ: 'u', ょ: 'o' };
+  const base = { き: 'ky', ぎ: 'gy', し: 'sh', じ: 'j', ち: 'ch', ぢ: 'j', に: 'ny', ひ: 'hy', び: 'by', ぴ: 'py', み: 'my', り: 'ry' };
+  for (const b in base) for (const y in ys) DI[b + y] = base[b] + ys[y];
+  Object.assign(DI, { ふぁ: 'fa', ふぃ: 'fi', ふぇ: 'fe', ふぉ: 'fo', てぃ: 'ti', でぃ: 'di', とぅ: 'tu', どぅ: 'du', うぃ: 'wi', うぇ: 'we', うぉ: 'wo', しぇ: 'she', じぇ: 'je', ちぇ: 'che', つぁ: 'tsa', つぃ: 'tsi', つぇ: 'tse', つぉ: 'tso', ゔぁ: 'va', ゔぃ: 'vi', ゔぇ: 've', ゔぉ: 'vo', でゅ: 'dyu', てゅ: 'tyu', ふゅ: 'fyu', いぇ: 'ye' });
+})();
+function romaji(kana) {
+  const s = k2h(kana); let out = '', dbl = false;
+  for (let i = 0; i < s.length; i++) {
+    let r = DI[s.substr(i, 2)];
+    if (r) i++; else {
+      const ch = s[i];
+      if (ch === 'っ') { dbl = true; continue; }
+      if (ch === 'ー') { const m = out.match(/[aiueo]$/); if (m) out += m[0]; continue; }
+      if (ch === 'ん') { const nx = RO[s[i + 1]] || ''; out += /^[aiueoy]/.test(nx) ? "n'" : 'n'; continue; }
+      r = RO[ch]; if (r == null) { out += ch; dbl = false; continue; }
+    }
+    if (dbl) { r = (r.startsWith('ch') ? 't' : r[0]) + r; dbl = false; }
+    out += r;
+  }
+  return out;
+}
+/* split a word into [{s, r}] so that furigana sits only above the kanji part */
+function furiParts(surface, readingHira) {
+  if (!readingHira || !KANJI.test(surface)) return [{ s: surface }];
+  const runs = surface.match(/[㐀-鿿々〆]+|[^㐀-鿿々〆]+/g);
+  const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let nk = runs.filter(x => KANJI.test(x)).length, seen = 0;
+  const pat = '^' + runs.map(x => KANJI.test(x) ? (++seen < nk ? '(.+?)' : '(.+)') : esc(k2h(x))).join('') + '$';
+  let m = null; try { m = readingHira.match(new RegExp(pat)); } catch (e) {}
+  if (!m) return [{ s: surface, r: readingHira }];
+  let gi = 1;
+  return runs.map(x => KANJI.test(x) ? { s: x, r: m[gi++] } : { s: x });
+}
+
+/* ---------- tokenizer (kuromoji, loaded on demand from CDN) ---------- */
+const TK = { tok: null, state: 'idle', waiters: [] };
+const DICT_BASES = ['https://cdn.jsdelivr.net/npm/kuromoji@0.1.2', 'https://unpkg.com/kuromoji@0.1.2'];
+function loadScript(src) { return new Promise((res, rej) => { const s = h('script', { src }); s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.append(s); }); }
+async function gzipIfNeeded(buf) {
+  const u = new Uint8Array(buf);
+  if (u[0] === 0x1f && u[1] === 0x8b) return buf;           // still gzipped: what kuromoji expects
+  const cs = new Blob([buf]).stream().pipeThrough(new CompressionStream('gzip')); // host already inflated it: re-wrap
+  return await new Response(cs).arrayBuffer();
+}
+function loadTokenizer() {
+  if (TK.state === 'ready') return Promise.resolve(TK.tok);
+  if (TK.state === 'fail') return Promise.reject(new Error('dict'));
+  return new Promise((res, rej) => {
+    TK.waiters.push([res, rej]);
+    if (TK.state === 'loading') return;
+    TK.state = 'loading';
+    (async () => {
+      let lastErr;
+      for (const base of DICT_BASES) {
+        try {
+          if (!window.kuromoji) await loadScript(base + '/build/kuromoji.js');
+          const RealXHR = window.XMLHttpRequest;
+          // kuromoji mangles "https://" in dicPath; hand it a marker and fetch the files ourselves.
+          class DictXHR { open(m, url) { this.url = base + '/dict/' + String(url).split('/').pop(); }
+            send() { fetch(this.url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(gzipIfNeeded)
+              .then(b => { this.status = 200; this.response = b; this.onload && this.onload(); }).catch(e => { this.onerror && this.onerror(e); }); } }
+          window.XMLHttpRequest = DictXHR;
+          try {
+            TK.tok = await new Promise((ok, no) => window.kuromoji.builder({ dicPath: 'dict' }).build((err, t) => err ? no(err) : ok(t)));
+          } finally { window.XMLHttpRequest = RealXHR; }
+          TK.state = 'ready'; TK.waiters.splice(0).forEach(w => w[0](TK.tok)); return;
+        } catch (e) { lastErr = e; }
+      }
+      TK.state = 'fail'; TK.waiters.splice(0).forEach(w => w[1](lastErr));
+    })();
+  });
+}
+/* text -> tokens: {s, r(hiragana), ro, pos, base, parts, sym} */
+function analyze(text) {
+  if (!TK.tok) return [{ s: text, parts: [{ s: text }], plain: true }];
+  return TK.tok.tokenize(text).map(t => {
+    const s = t.surface_form;
+    const sym = t.pos === '記号' || !/[\p{L}\p{N}]/u.test(s);
+    let r = t.reading && t.reading !== '*' ? k2h(t.reading) : ([...s].every(isKana) ? k2h(s) : '');
+    let ro = '';
+    if (!sym) {
+      if (t.pos === '助詞' && s === 'は') ro = 'wa'; else if (t.pos === '助詞' && s === 'へ') ro = 'e'; else if (s === 'を') ro = 'o';
+      else if (r) ro = romaji(r); else ro = s;
+    }
+    const glue = t.pos === '助動詞' && !/^(です|だ)$/.test(t.basic_form) || t.pos_detail_1 === '接尾' || t.pos_detail_1 === '非自立' && t.pos === '動詞' || (t.pos_detail_1 === '接続助詞' && /^[てで]$/.test(s));
+    return { s, r, ro, sym, glue, pos: [t.pos, t.pos_detail_1].filter(x => x && x !== '*').join('・'), base: t.basic_form && t.basic_form !== '*' ? t.basic_form : s, parts: furiParts(s, r) };
+  });
+}
+/* how long each character takes to sing, in "mora" units */
+function charWeights(tok) {
+  const chars = [...tok.s];
+  if (tok.plain || !tok.r) return chars.map(c => KANJI.test(c) ? 2 : isKana(c) ? (c.match(SMALL) ? 0.3 : 1) : /[A-Za-z]/.test(c) ? 0.38 : /[0-9０-９]/.test(c) ? 1.5 : /\s/.test(c) ? 0.5 : 0);
+  if (tok.sym) return chars.map(c => /\s/.test(c) ? 0.5 : 0);
+  const total = Math.max(1, moraOf(tok.r));
+  const kanaM = chars.reduce((a, c) => a + (isKana(c) ? (c.match(SMALL) ? 0 : 1) : 0), 0);
+  const nk = chars.filter(c => !isKana(c)).length;
+  const per = nk ? Math.max(0.8, (total - kanaM) / nk) : 0;
+  return chars.map(c => isKana(c) ? (c.match(SMALL) ? 0.25 : 1) : per);
+}
+
+/* =========================================================
+   Lyrics: fetch (LRCLIB) / parse / choose
+   ========================================================= */
+const norm = s => (s || '').toLowerCase().replace(/[\s「」『』()（）\-‐－!！・.]/g, '');
+const jpRatio = s => { const t = s.replace(/\[[^\]]*\]|\s/g, ''); return t ? (t.match(/[ぁ-ヿ]/g) || []).length / t.length : 0; };
+const NOT_ORIGINAL = /instrumental|inst\.|remix|english|英語|karaoke|カラオケ|off ?vocal|anime edit|tv ?size|ballade|acoustic/i;
+async function lrclibSearch(song) {
+  const u = new URL('https://lrclib.net/api/search');
+  u.searchParams.set('track_name', song.t); u.searchParams.set('artist_name', song.artist || 'YOASOBI');
+  const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+function rankCandidates(song, arr, dur) {
+  const want = dur || song.d || 0, nt = norm(song.t), skip = NOT_ORIGINAL.test(song.t) ? /$^/ : NOT_ORIGINAL;
+  const pool = arr.filter(x => (x.syncedLyrics || x.plainLyrics) && !x.instrumental && !skip.test(x.trackName + ' ' + (x.albumName || '')) && jpRatio(x.syncedLyrics || x.plainLyrics) > 0.15);
+  const score = x => (x.syncedLyrics ? 0 : 500) + (want && x.duration ? Math.abs(x.duration - want) : 20)
+    + (norm(x.trackName) === nt ? 0 : 8) + (/yoasobi/i.test(x.artistName) || song.artist ? 0 : 25) + (x.duration && x.duration < 100 ? 200 : 0);
+  return pool.sort((a, b) => score(a) - score(b)).slice(0, 5).map(x => ({ id: 'l' + x.id, name: x.trackName, album: /^(null|unknown|undefined)?$/i.test(x.albumName || '') ? '' : x.albumName, dur: Math.round(x.duration || 0), synced: !!x.syncedLyrics, lrc: x.syncedLyrics || x.plainLyrics }));
+}
+async function getLyricCandidates(song, force) {
+  const key = 'ylp:lrc:' + song.id;
+  let c = force ? null : store.get(key, null);
+  if (!c || !c.cands || !c.cands.length) {
+    const arr = await lrclibSearch(song);
+    c = { at: Date.now(), cands: rankCandidates(song, arr) };
+    if (c.cands.length) store.set(key, c);
+  }
+  const mine = store.get('ylp:my:' + song.id, null);
+  const list = c.cands.slice();
+  if (mine) list.unshift({ id: 'mine', name: '我的歌詞', album: '', dur: 0, synced: /\[\d+:\d+/.test(mine), lrc: mine });
+  return list;
+}
+/* LRC text -> [{t, text}] sorted; blank stamped lines are kept as gap markers */
+function parseLRC(txt) {
+  const out = []; let any = false;
+  for (const raw of txt.split(/\r?\n/)) {
+    const stamps = []; let rest = raw;
+    for (;;) { const m = rest.match(/^\s*\[(\d+):(\d+(?:[.:]\d+)?)\]/); if (!m) break; stamps.push(+m[1] * 60 + parseFloat(m[2].replace(':', '.'))); rest = rest.slice(m[0].length); }
+    if (!stamps.length) continue;
+    any = true;
+    const text = rest.replace(/<\d+:\d+(?:\.\d+)?>/g, '').trim();
+    for (const t of stamps) out.push({ t, text });
+  }
+  return any ? out.sort((a, b) => a.t - b.t) : null;
+}
+
+/* =========================================================
+   Router
+   ========================================================= */
+const app = $('#app');
+let cleanup = null;
+function route() {
+  if (cleanup) { cleanup(); cleanup = null; }
+  closePop();
+  const hsh = decodeURIComponent(location.hash.slice(1)) || 'home';
+  $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === hsh.split('/')[0]));
+  window.scrollTo(0, 0);
+  if (hsh.startsWith('s/')) { const s = songById(hsh.slice(2).split('@')[0]); if (s) return viewSong(s, parseFloat(hsh.split('@')[1]) || 0); }
+  if (hsh === 'vocab') return viewVocab();
+  viewHome();
+}
+window.addEventListener('hashchange', route);
+
+/* =========================================================
+   Home / library
+   ========================================================= */
+const H = { q: '', filter: 'all', sort: 'new' };
+function viewHome() {
+  document.title = 'YOASOBI 練歌房｜邊聽邊學日文';
+  const grid = h('div', { class: 'grid' });
+  const draw = () => {
+    let list = allSongs();
+    const q = norm(H.q);
+    if (q) list = list.filter(s => norm([s.t, s.kana, s.zh, s.tie, romaji(s.kana || '')].join(' ')).includes(q));
+    if (H.filter === 'fav') list = list.filter(s => S.fav[s.id]);
+    if (H.filter === 'todo') list = list.filter(s => !(S.stats[s.id] && S.stats[s.id].n));
+    if (H.sort === 'old') list = list.slice().reverse();
+    if (H.sort === 'recent') list = list.slice().sort((a, b) => ((S.stats[b.id] || {}).last || 0) - ((S.stats[a.id] || {}).last || 0));
+    if (H.sort === 'most') list = list.slice().sort((a, b) => ((S.stats[b.id] || {}).n || 0) - ((S.stats[a.id] || {}).n || 0));
+    grid.replaceChildren(...list.map(card), h('button', { class: 'card add', type: 'button', onclick: () => $('#dlgAdd').showModal() }, h('b', { text: '＋' }), '新增其他歌曲'));
+    if (!list.length) grid.prepend(h('div', { class: 'empty', style: 'grid-column:1/-1', text: '沒有符合的歌曲' }));
+  };
+  const card = s => {
+    const st = S.stats[s.id] || {};
+    const favBtn = h('button', { class: 'fav' + (S.fav[s.id] ? ' on' : ''), type: 'button', title: '收藏', text: S.fav[s.id] ? '★' : '☆',
+      onclick: e => { e.preventDefault(); e.stopPropagation(); S.fav[s.id] = !S.fav[s.id]; save(); draw(); } });
+    return h('a', { class: 'card', href: '#s/' + s.id },
+      h('div', { class: 'thumb' },
+        h('img', { src: 'https://i.ytimg.com/vi/' + s.v + '/mqdefault.jpg', alt: '', loading: 'lazy', onerror: e => e.target.remove() }),
+        s.no ? h('span', { class: 'no', text: '#' + s.no }) : h('span', { class: 'no', text: '自訂' }),
+        s.d ? h('span', { class: 'len', text: fmt(s.d) }) : null),
+      favBtn,
+      h('div', { class: 'body' },
+        h('div', { class: 'kana', text: s.kana && s.kana !== s.t ? s.kana : '' }),
+        h('div', { class: 'ti', lang: 'ja', text: s.t }),
+        h('div', { class: 'zh', text: s.zh || '' }),
+        h('div', { class: 'meta' },
+          s.y ? h('span', { text: s.y }) : null,
+          s.tie ? h('span', { class: 'tag', text: s.tie }) : null,
+          st.n ? h('span', { class: 'tag done', text: '已練 ' + st.n + ' 次' }) : null,
+          s.custom ? h('button', { class: 'tag', type: 'button', text: '刪除', onclick: e => { e.preventDefault(); e.stopPropagation(); S.custom = S.custom.filter(x => x.id !== s.id); save(); draw(); } }) : null)));
+  };
+  const chip = (id, label) => h('button', { class: 'chip' + (H.filter === id ? ' on' : ''), type: 'button', text: label, onclick: () => { H.filter = id; viewHome(); } });
+  const sortSel = h('select', { class: 'chip', onchange: e => { H.sort = e.target.value; draw(); } },
+    [['new', '新 → 舊'], ['old', '舊 → 新'], ['recent', '最近練習'], ['most', '最常練習']].map(([v, t]) => h('option', { value: v, text: t, selected: H.sort === v })));
+  const search = h('input', { type: 'search', placeholder: '搜尋歌名、假名、羅馬拼音、中文…', value: H.q, oninput: e => { H.q = e.target.value; draw(); } });
+  app.replaceChildren(h('div', { class: 'wrap' },
+    location.protocol === 'file:' ? h('div', { class: 'banner', text: '你正用「直接開啟檔案」的方式瀏覽。YouTube 不允許在這種情況下內嵌播放，請把這個資料夾放到任何網頁空間（GitHub Pages、Cloudflare Pages…）或用本機伺服器開啟。' }) : null,
+    h('div', { class: 'hero' },
+      h('h1', null, 'YOASOBI ', h('em', { text: '全 ' + SONGS.length + ' 首' }), '日文歌練習本'),
+      h('p', { text: '官方 MV 邊播邊逐字標示歌詞，附振假名、羅馬拼音、中文對照。點單字查讀音、加入生字本。只收日文版，不含 English Ver.。' })),
+    h('div', { class: 'tools' }, search, h('div', { class: 'chips' }, chip('all', '全部'), chip('fav', '★ 收藏'), chip('todo', '還沒練'), sortSel)),
+    grid));
+  draw();
+}
+$('#addOk').addEventListener('click', () => {
+  const t = $('#addTitle').value.trim(), u = $('#addUrl').value.trim(), a = $('#addArtist').value.trim() || 'YOASOBI';
+  const m = u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/) || u.match(/^([\w-]{11})$/);
+  if (!t || !m) return toast('請填歌名與正確的 YouTube 連結');
+  S.custom.unshift({ id: 'c' + Date.now().toString(36), t, v: m[1], artist: a, custom: true, kana: '', zh: a === 'YOASOBI' ? '' : a });
+  save(); $('#dlgAdd').close(); $('#addTitle').value = $('#addUrl').value = ''; toast('已加入歌單'); route();
+});
+
+/* =========================================================
+   Song view (player + lyrics)
+   ========================================================= */
+let ytP;
+function loadYT() {
+  return ytP || (ytP = new Promise((res, rej) => {
+    if (window.YT && window.YT.Player) return res();
+    window.onYouTubeIframeAPIReady = () => res();
+    const s = h('script', { src: 'https://www.youtube.com/iframe_api' }); s.onerror = () => { ytP = null; rej(new Error('yt')); };
+    document.head.append(s);
+  }));
+}
+const ICON = {
+  play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>',
+  prev: '<svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6L18 18V6z"/></svg>',
+  next: '<svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>',
+  again: '<svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>',
+};
+const icon = n => { const s = h('span'); s.innerHTML = ICON[n]; return s.firstChild; };
+
+function viewSong(song, startAt) {
+  document.title = song.t + '｜YOASOBI 練歌房';
+  const o = S.opts;
+  /* ---- state ---- */
+  const P = { player: null, ready: false, state: -1, dur: song.d || 0, base: 0, stamp: 0, last: -1, played: 0, counted: false };
+  const L = { cands: [], pick: null, lines: [], cur: -2, synced: false, loopIdx: -1, ap: -1, aligning: false, userScroll: 0, stamping: null };
+  let raf = 0, dead = false;
+  const offset = () => S.offset[song.id] || 0;
+
+  /* ---- DOM ---- */
+  const ytBox = h('div', { id: 'yt' });
+  const video = h('div', { class: 'video' }, ytBox);
+  const seek = h('input', { type: 'range', min: 0, max: P.dur || 100, step: 0.1, value: 0, 'aria-label': '播放位置' });
+  const tCur = h('span', { text: '0:00' }), tDur = h('span', { text: fmt(P.dur) });
+  const bPlay = h('button', { class: 'tb big', type: 'button', title: '播放／暫停（空白鍵）', onclick: () => toggle() }, icon('play'));
+  const bLoop = h('button', { class: 'tb' + (o.loop ? ' on' : ''), type: 'button', title: '反覆播放目前這一句（L）', onclick: () => setLoop(!o.loop) }, '單句循環');
+  const bAuto = h('button', { class: 'tb' + (o.autoPause ? ' on' : ''), type: 'button', title: '每唱完一句自動暫停，方便跟讀', onclick: () => { o.autoPause = !o.autoPause; save(); bAuto.classList.toggle('on', o.autoPause); L.ap = -1; } }, '每句暫停');
+  const rateBtns = [0.5, 0.75, 1].map(r => h('button', { class: 'sw' + (o.rate === r ? ' on' : ''), type: 'button', text: r + 'x', onclick: () => setRate(r) }));
+  const sw = (key, label, title) => { const b = h('button', { class: 'sw' + (o[key] ? ' on' : ''), type: 'button', text: label, title, onclick: () => { o[key] = !o[key]; save(); b.classList.toggle('on', o[key]); applyOpts(); if (key === 'zh' && o.zh) translateAll(); if ((key === 'furi' || key === 'ro') && o[key]) needTokenizer(); } }); return b; };
+  const offLbl = h('span', { class: 'off' });
+  const bAlign = h('button', { class: 'sw', type: 'button', text: '點歌詞對時', title: '按下後，在唱到某一句的瞬間點那一句', onclick: () => setAligning(!L.aligning) });
+  const offBtn = d => h('button', { class: 'sw', type: 'button', text: (d > 0 ? '+' : '−') + Math.abs(d), onclick: () => setOffset(offset() + d) });
+  const verSel = h('select', { class: 'sel', 'aria-label': '歌詞版本', onchange: e => choose(e.target.value, true) });
+  const hint = h('p', { class: 'note' });
+  const dictNote = h('p', { class: 'note' });
+  const lyr = h('div', { id: 'lyr' });
+  const floatBtn = h('div', { class: 'float' }, h('button', { type: 'button', text: '回到目前歌詞', onclick: () => { L.userScroll = 0; scrollToLine(L.cur, true); floatBtn.classList.remove('show'); } }));
+  const right = h('div', { class: 'right' }, lyr, floatBtn);
+
+  app.replaceChildren(h('div', { class: 'stage' },
+    h('div', { class: 'left' },
+      h('div', { class: 'songhead' }, h('a', { class: 'back', href: '#home', text: '← 歌單' }), h('h2', { lang: 'ja', text: song.t }), h('span', { text: [song.kana && song.kana !== song.t ? song.kana : '', song.zh].filter(Boolean).join('　') })),
+      video,
+      h('div', { class: 'seek' }, tCur, seek, tDur),
+      h('div', { class: 'transport' },
+        h('button', { class: 'tb', type: 'button', title: '上一句（←）', onclick: () => jump(-1) }, icon('prev')),
+        h('button', { class: 'tb', type: 'button', title: '重聽這句（R）', onclick: () => jump(0) }, icon('again')),
+        bPlay,
+        h('button', { class: 'tb', type: 'button', title: '下一句（→）', onclick: () => jump(1) }, icon('next')),
+        bLoop, bAuto),
+      h('details', { class: 'panel', open: innerWidth > 900 },
+        h('summary', { text: '顯示與速度' }),
+        h('div', { class: 'row' }, sw('furi', '振假名', '在漢字上方顯示讀音'), sw('ro', '羅馬拼音'), sw('zh', '中文對照', '機器翻譯，僅供參考'), sw('mask', '先聽再看', '遮住還沒唱到的字，練聽力'),
+          h('button', { class: 'sw', type: 'button', text: 'A−', title: '字小一點', onclick: () => { o.fs = clamp(o.fs - 2, -8, 16); save(); applyOpts(); } }),
+          h('button', { class: 'sw', type: 'button', text: 'A＋', title: '字大一點', onclick: () => { o.fs = clamp(o.fs + 2, -8, 16); save(); applyOpts(); } })),
+        h('div', { class: 'row' }, h('span', { class: 'note', style: 'margin:0', text: '速度' }), rateBtns),
+        dictNote),
+      h('details', { class: 'panel', open: innerWidth > 900 },
+        h('summary', { text: '歌詞對時與來源' }),
+        h('div', { class: 'row' }, offBtn(-0.5), offBtn(-0.1), offLbl, offBtn(0.1), offBtn(0.5), bAlign,
+          h('button', { class: 'sw', type: 'button', text: '歸零', onclick: () => setOffset(0) })),
+        h('p', { class: 'note', text: '歌詞比歌聲早出現 → 按 ＋；比歌聲晚 → 按 −。' }),
+        h('div', { class: 'row' }, verSel,
+          h('button', { class: 'sw', type: 'button', text: '重新抓取', onclick: () => loadLyrics(true) }),
+          h('button', { class: 'sw', type: 'button', text: '用自己的歌詞', onclick: openPaste })),
+        hint)),
+    right));
+
+  function applyOpts() {
+    lyr.classList.toggle('furi', o.furi); lyr.classList.toggle('showro', o.ro); lyr.classList.toggle('showzh', o.zh); lyr.classList.toggle('mask', o.mask);
+    lyr.style.setProperty('--fs', (innerWidth > 900 ? 26 : 21) + o.fs);
+    offLbl.textContent = (offset() >= 0 ? '+' : '−') + Math.abs(offset()).toFixed(1) + ' 秒';
+  }
+  applyOpts();
+
+  /* ---- player ---- */
+  const hostOk = location.protocol !== 'file:';
+  function videoError(msg) {
+    video.append(h('div', { class: 'verr' }, h('div', { text: msg }), h('a', { href: 'https://www.youtube.com/watch?v=' + song.v, target: '_blank', rel: 'noopener', text: '在 YouTube 開啟這支 MV' })));
+  }
+  loadYT().then(() => {
+    if (dead) return;
+    P.player = new YT.Player(ytBox, {
+      videoId: song.v, width: '100%', height: '100%',
+      playerVars: Object.assign({ playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 0, iv_load_policy: 3, hl: 'ja' }, hostOk ? { origin: location.origin } : {}),
+      events: {
+        onReady: () => { if (dead) return; P.ready = true; const d = P.player.getDuration(); if (d) { P.dur = d; seek.max = d; tDur.textContent = fmt(d); } P.player.setPlaybackRate(o.rate); if (startAt) seekTo(startAt); durHint(); },
+        onStateChange: e => { P.state = e.data; bPlay.replaceChildren(icon(e.data === 1 ? 'pause' : 'play')); resync(); const d = P.player.getDuration(); if (d && Math.abs(d - P.dur) > 1) { P.dur = d; seek.max = d; tDur.textContent = fmt(d); durHint(); } },
+        onError: e => videoError({ 2: '影片 ID 有誤。', 5: '播放器發生錯誤。', 100: '這支影片已被移除或設為私人。', 101: '這支影片不允許在其他網站內嵌播放。', 150: '這支影片不允許在其他網站內嵌播放。', 153: 'YouTube 拒絕內嵌：請確認這個頁面是用 http(s) 網址開啟，而不是直接打開檔案。' }[e.data] || '影片無法播放（錯誤 ' + e.data + '）。'),
+      },
+    });
+  }).catch(() => videoError('無法載入 YouTube 播放器，請檢查網路或廣告封鎖外掛。'));
+
+  function resync() { if (!P.ready) return; P.base = P.player.getCurrentTime() || 0; P.last = P.base; P.stamp = performance.now(); }
+  function clock() { // YouTube only reports time a few times per second: interpolate in between
+    const t = P.player.getCurrentTime() || 0;
+    if (P.state !== 1) { P.base = P.last = t; P.stamp = performance.now(); return t; }
+    if (t !== P.last) { P.last = t; P.base = t; P.stamp = performance.now(); }
+    return Math.min(P.base + (performance.now() - P.stamp) / 1000 * o.rate, P.base + 1.5);
+  }
+  function seekTo(t) { if (!P.ready) return; t = clamp(t, 0, (P.dur || 1e4) - 0.2); P.player.seekTo(t, true); P.base = P.last = t; P.stamp = performance.now(); L.ap = -1; }
+  function toggle() { if (!P.ready) return; if (P.state === 1) P.player.pauseVideo(); else P.player.playVideo(); }
+  function setRate(r) { o.rate = r; save(); rateBtns.forEach(b => b.classList.toggle('on', b.textContent === r + 'x')); if (P.ready) { P.player.setPlaybackRate(r); resync(); } }
+  function setLoop(v) { o.loop = v; save(); bLoop.classList.toggle('on', v); L.loopIdx = v ? Math.max(0, L.cur) : -1; }
+  function setOffset(v) { v = Math.round(v * 10) / 10; if (v) S.offset[song.id] = v; else delete S.offset[song.id]; save(); applyOpts(); }
+  function setAligning(v) { L.aligning = v; bAlign.classList.toggle('on', v); lyr.classList.toggle('aligning', v); if (v) toast('在唱到某一句的瞬間，點那一句'); }
+  function jump(d) {
+    if (!L.synced || !L.lines.length) return;
+    const real = L.lines.map((l, i) => l.gap ? -1 : i).filter(i => i >= 0);
+    let pos = real.filter(i => i <= L.cur).length - 1;      // position of current (or previous) real line
+    if (d === 0) pos = Math.max(0, pos); else pos = clamp(pos + d, 0, real.length - 1);
+    gotoLine(real[pos]);
+  }
+  function gotoLine(i) { const ln = L.lines[i]; if (!ln) return; if (o.loop) L.loopIdx = i; L.userScroll = 0; seekTo(ln.t + offset() + 0.01); if (P.ready && P.state !== 1) P.player.playVideo(); }
+  seek.addEventListener('input', () => { seekTo(+seek.value); });
+
+  /* ---- lyrics loading ---- */
+  function status(msg, ...acts) { lyr.replaceChildren(h('div', { class: 'lstat' }, h('div', { text: msg }), ...acts)); }
+  async function loadLyrics(force) {
+    status('正在取得同步歌詞…');
+    try { L.cands = await getLyricCandidates(song, force); }
+    catch (e) { L.cands = []; const mine = store.get('ylp:my:' + song.id, null); if (mine) L.cands = [{ id: 'mine', name: '我的歌詞', album: '', dur: 0, synced: /\[\d+:\d+/.test(mine), lrc: mine }];
+      else return status('無法連上歌詞庫（LRCLIB）。請檢查網路後再試，或貼上自己的歌詞。', h('button', { class: 'btn', type: 'button', text: '再試一次', onclick: () => loadLyrics(true) }), ' ', h('button', { class: 'btn', type: 'button', text: '用自己的歌詞', onclick: openPaste })); }
+    if (dead) return;
+    if (!L.cands.length) return status('歌詞庫裡找不到這首歌的歌詞。', h('button', { class: 'btn', type: 'button', text: '用自己的歌詞', onclick: openPaste }));
+    verSel.replaceChildren(...L.cands.map(c => h('option', { value: c.id, text: (c.id === 'mine' ? '我的歌詞' : c.name + (c.album ? '｜' + c.album : '') + (c.dur ? '｜' + fmt(c.dur) : '')) + (c.synced ? '' : '（無時間）') })));
+    const want = S.pick[song.id];
+    choose((L.cands.find(c => c.id === want) || L.cands[0]).id, false);
+  }
+  function choose(id, remember) {
+    const c = L.cands.find(x => x.id === id) || L.cands[0]; if (!c) return;
+    L.pick = c; verSel.value = c.id;
+    if (remember) { S.pick[song.id] = c.id; save(); }
+    const parsed = parseLRC(c.lrc);
+    L.stamping = null;
+    if (!parsed) { L.synced = false; L.lines = c.lrc.split(/\r?\n/).map(x => x.trim()).filter(Boolean).map(text => ({ t: 0, text })); }
+    else {
+      L.synced = true; L.lines = [];
+      parsed.forEach((p, i) => {
+        const nextT = i + 1 < parsed.length ? parsed[i + 1].t : p.t + 8;
+        if (!p.text) { if (nextT - p.t > 6 && L.lines.length) L.lines.push({ t: p.t, end: nextT, text: '', gap: true }); return; }
+        L.lines.push({ t: p.t, end: nextT, text: p.text });
+      });
+    }
+    build(); durHint();
+    if (o.furi || o.ro) needTokenizer();
+    if (o.zh) translateAll();
+  }
+  function durHint() {
+    const c = L.pick; hint.className = 'note';
+    if (!c) { hint.textContent = ''; return; }
+    if (!L.synced) { hint.textContent = '這份歌詞沒有時間資訊，無法自動跟唱；可以選其他版本，或自己逐句對時。'; hint.className = 'note warn'; return; }
+    const diff = c.dur && P.dur ? P.dur - c.dur : 0;
+    if (Math.abs(diff) > 3) { hint.textContent = '這支 MV 比歌詞所用的音源' + (diff > 0 ? '長 ' : '短 ') + Math.abs(Math.round(diff)) + ' 秒，前奏長度可能不同；如果歌詞沒對上，請用上面的「點歌詞對時」校正一次（會記住）。'; hint.className = 'note warn'; }
+    else hint.textContent = '歌詞來源：LRCLIB 公開歌詞庫（逐句時間）。逐字位置依讀音長度推算。';
+  }
+
+  /* ---- build lyric DOM ---- */
+  function build() {
+    L.cur = -2;
+    if (!L.lines.length) return status('這份歌詞是空的。');
+    const frag = document.createDocumentFragment();
+    if (!L.synced) frag.append(h('div', { class: 'lstat' }, h('div', { text: '這份歌詞沒有時間資訊。' }), h('button', { class: 'btn pri', type: 'button', text: '開始逐句對時', onclick: startStamping })));
+    L.lines.forEach((ln, i) => {
+      if (ln.gap) { ln.el = h('div', { class: 'line gap', text: '♪ 間奏' }); frag.append(ln.el); return; }
+      const toks = analyze(ln.text);
+      const jp = h('div', { class: 'jp', lang: 'ja' });
+      ln.cs = []; ln.toks = toks; let W = 0;
+      toks.forEach((tk, ti) => {
+        const ws = charWeights(tk); let ci = 0;
+        const wEl = tk.sym || tk.plain ? h('span') : h('span', { class: 'w', dataset: { l: i, w: ti } });
+        for (const part of tk.parts) {
+          const spans = [...part.s].map(ch => { const el = h('span', { class: 'c', text: ch }); const w = ws[ci++] || 0; ln.cs.push({ el, w, at: W }); W += w; return el; });
+          if (part.r) wEl.append(h('ruby', null, ...spans, h('rt', { text: part.r }))); else wEl.append(...spans);
+        }
+        jp.append(wEl);
+      });
+      ln.W = W || 1;
+      // singing time: up to the next timestamp, but never slower than ~2.2 mora per second
+      ln.dur = Math.max(0.4, Math.min((ln.end - ln.t) * 0.97, ln.W * 0.45 + 0.3));
+      ln.k = -1;
+      const ro = TK.tok ? toks.filter(t => !t.sym).reduce((a, t) => a + (a && !t.glue ? ' ' : '') + t.ro, '') : '';
+      ln.zhEl = h('div', { class: 'zh', text: (L.tr && L.tr[ln.text]) || '' });
+      ln.el = h('div', { class: 'line', dataset: { i } },
+        h('button', { class: 'go', type: 'button', title: fmt(ln.t) + ' 從這句播放', text: '▶' }), jp,
+        h('div', { class: 'ro', text: ro }), ln.zhEl);
+      frag.append(ln.el);
+    });
+    lyr.replaceChildren(frag);
+    lyr.scrollTop = 0;
+  }
+  lyr.addEventListener('click', e => {
+    const lineEl = e.target.closest('.line'); if (!lineEl || lineEl.classList.contains('gap')) return;
+    const i = +lineEl.dataset.i, ln = L.lines[i];
+    if (L.aligning && L.synced && P.ready) { setOffset(clock() - ln.t); setAligning(false); toast('已對時：這句從現在開始'); return; }
+    const w = e.target.closest('.w');
+    if (w && !e.target.closest('.go')) { openPop(w, ln.toks[+w.dataset.w], song, ln.t + offset()); return; }
+    if (L.synced) gotoLine(i);
+  });
+  const markScroll = () => { L.userScroll = performance.now() + 4000; };
+  lyr.addEventListener('wheel', markScroll, { passive: true });
+  lyr.addEventListener('touchmove', markScroll, { passive: true });
+  function scrollToLine(i, force) {
+    const ln = L.lines[i]; if (!ln || !ln.el) return;
+    if (!force && performance.now() < L.userScroll) { floatBtn.classList.add('show'); return; }
+    floatBtn.classList.remove('show');
+    lyr.scrollTo({ top: ln.el.offsetTop - lyr.clientHeight * 0.32, behavior: 'smooth' });
+  }
+
+  /* ---- furigana / romaji dictionary ---- */
+  function needTokenizer() {
+    if (TK.tok) return;
+    if (TK.state === 'fail') { dictNote.textContent = '讀音字典載入失敗，振假名與羅馬拼音暫時無法顯示。'; dictNote.className = 'note warn'; return; }
+    dictNote.textContent = '正在載入讀音字典（第一次約 17 MB，之後會快取）…'; dictNote.className = 'note';
+    loadTokenizer().then(() => { if (dead) return; dictNote.textContent = '讀音由字典自動標註，歌詞中的特殊唸法（例如把「運命」唱成「さだめ」）可能與實際唱法不同。'; const keep = lyr.scrollTop; if (L.lines.length && !L.stamping) { build(); lyr.scrollTop = keep; } })
+      .catch(() => { if (dead) return; dictNote.textContent = '讀音字典載入失敗，振假名與羅馬拼音暫時無法顯示（請檢查網路後重新整理）。'; dictNote.className = 'note warn'; });
+  }
+
+  /* ---- translation (machine) ---- */
+  let trBusy = false;
+  async function translateAll() {
+    if (trBusy || !L.lines.length) return;
+    const key = 'ylp:tr:' + song.id;
+    L.tr = L.tr || store.get(key, {});
+    const paint = () => L.lines.forEach(l => { if (l.zhEl && L.tr[l.text]) l.zhEl.textContent = L.tr[l.text]; });
+    paint();
+    const todo = [...new Set(L.lines.filter(l => !l.gap && !L.tr[l.text]).map(l => l.text))];
+    if (!todo.length) return;
+    trBusy = true;
+    try {
+      for (let i = 0; i < todo.length && !dead; i += 6) {
+        const chunk = todo.slice(i, i + 6);
+        let out = (await gtx(chunk.join('\n'))).split('\n').map(x => x.trim()).filter(Boolean);
+        if (out.length !== chunk.length) { out = []; for (const c of chunk) out.push(await gtx(c)); }
+        chunk.forEach((c, j) => { L.tr[c] = out[j]; });
+        paint(); store.set(key, L.tr);
+      }
+    } catch (e) { toast('中文對照暫時無法取得（翻譯服務沒有回應）'); }
+    trBusy = false;
+  }
+
+  /* ---- paste own lyrics / tap-sync ---- */
+  function openPaste() { $('#pasteText').value = store.get('ylp:my:' + song.id, '') || ''; $('#dlgPaste').showModal(); }
+  const onPasteOk = () => { const v = $('#pasteText').value.trim(); if (!v) return toast('請先貼上歌詞'); store.set('ylp:my:' + song.id, v); S.pick[song.id] = 'mine'; save(); $('#dlgPaste').close(); loadLyrics(false); };
+  const onPasteClear = () => { store.del('ylp:my:' + song.id); if (S.pick[song.id] === 'mine') delete S.pick[song.id]; save(); $('#dlgPaste').close(); loadLyrics(false); };
+  $('#pasteOk').addEventListener('click', onPasteOk); $('#pasteClear').addEventListener('click', onPasteClear);
+  function startStamping() {
+    const texts = L.lines.map(l => l.text); const st = L.stamping = { texts, times: [], k: 0 };
+    const list = h('div', { class: 'stamp' });
+    const draw = () => { list.replaceChildren(...texts.map((t, i) => h('div', { class: 'sline' + (i < st.k ? ' done' : i === st.k ? ' next' : ''), lang: 'ja' }, h('small', { text: i < st.k ? fmt(st.times[i]) : '--:--' }), t)));
+      const nx = list.children[st.k]; if (nx) nx.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    const mark = () => { if (!P.ready || st.k >= texts.length) return; st.times[st.k++] = Math.max(0, clock() - 0.15); draw(); if (st.k >= texts.length) finish(); };
+    const finish = () => {
+      const lrc = st.times.map((t, i) => '[' + String(Math.floor(t / 60)).padStart(2, '0') + ':' + (t % 60).toFixed(2).padStart(5, '0') + '] ' + texts[i]).join('\n');
+      store.set('ylp:my:' + song.id, lrc); S.pick[song.id] = 'mine'; delete S.offset[song.id]; save(); applyOpts(); L.stamping = null; toast('對時完成，已存成「我的歌詞」'); right.replaceChildren(lyr, floatBtn); loadLyrics(false);
+    };
+    st.mark = mark;
+    right.replaceChildren(list, h('div', { class: 'stampbar' },
+      h('button', { class: 'btn pri', type: 'button', text: '這句開始唱了（Enter）', onclick: mark }),
+      h('button', { class: 'btn', type: 'button', text: '退回一句', onclick: () => { if (st.k) { st.k--; st.times.length = st.k; draw(); } } }),
+      h('button', { class: 'btn', type: 'button', text: '取消', onclick: () => { L.stamping = null; right.replaceChildren(lyr, floatBtn); } }),
+      h('span', { class: 'note', style: 'margin:0', text: '播放影片，每句歌詞開始唱的瞬間按一下。' })));
+    draw(); seekTo(0); if (P.ready) P.player.playVideo();
+  }
+
+  /* ---- frame loop: highlight ---- */
+  function findLine(lt) { const a = L.lines; let lo = 0, hi = a.length - 1, r = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (a[m].t <= lt) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
+  function tick() {
+    raf = requestAnimationFrame(tick);
+    if (!P.ready) return;
+    const vt = clock();
+    if (document.activeElement !== seek) seek.value = vt;
+    tCur.textContent = fmt(vt);
+    if (P.state === 1) { P.played += 1 / 60; if (!P.counted && P.played > 30) { P.counted = true; const st = S.stats[song.id] || (S.stats[song.id] = { n: 0 }); st.n++; st.last = Date.now(); save(); } }
+    if (!L.synced || !L.lines.length || L.stamping) return;
+    const lt = vt - offset();
+    if (P.state === 1 && o.loop && L.loopIdx >= 0 && L.lines[L.loopIdx]) {
+      const ll = L.lines[L.loopIdx];
+      if (lt >= Math.min(ll.end, ll.t + ll.dur + 0.6) || lt < ll.t - 0.5) { seekTo(ll.t + offset() + 0.01); return; }
+    }
+    const i = findLine(lt);
+    if (i !== L.cur) {
+      const prev = L.lines[L.cur];
+      if (prev && prev.cs) { prev.cs.forEach(c => { c.el.classList.remove('on', 'cur'); }); prev.k = -1; }
+      L.lines.forEach((l, j) => { l.el.classList.toggle('past', j < i); l.el.classList.toggle('active', j === i); });
+      L.cur = i; if (i !== L.ap) L.ap = -1;
+      if (i >= 0) scrollToLine(i);
+    }
+    if (i < 0) return;
+    const ln = L.lines[i]; if (ln.gap) return;
+    if (P.state === 1 && o.autoPause && !o.loop && L.ap !== i && lt >= Math.min(ln.end, ln.t + ln.dur + 0.5) - 0.06) { L.ap = i; P.player.pauseVideo(); }
+    const target = clamp((lt - ln.t) / ln.dur, 0, 1) * ln.W, cs = ln.cs;
+    let k = 0; while (k < cs.length - 1 && cs[k].at + cs[k].w <= target) k++;
+    if (target >= ln.W) k = cs.length;
+    if (k !== ln.k) { cs.forEach((c, j) => { c.el.classList.toggle('on', j < k); c.el.classList.toggle('cur', j === k); }); ln.k = k; }
+    if (k < cs.length && cs[k].w) cs[k].el.style.setProperty('--p', Math.round(clamp((target - cs[k].at) / cs[k].w, 0, 1) * 100) + '%');
+  }
+  raf = requestAnimationFrame(tick);
+
+  /* ---- keyboard ---- */
+  const onKey = e => {
+    if (e.target.matches('input[type=text],input[type=search],textarea,select') || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
+    if (L.stamping && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); L.stamping.mark(); return; }
+    if (e.key === ' ') { e.preventDefault(); toggle(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); jump(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); jump(1); }
+    else if (e.key === 'r' || e.key === 'R') jump(0);
+    else if (e.key === 'l' || e.key === 'L') setLoop(!o.loop);
+    else if (e.key === 'Escape') { closePop(); setAligning(false); }
+  };
+  document.addEventListener('keydown', onKey);
+  const onResize = () => applyOpts();
+  window.addEventListener('resize', onResize);
+
+  loadLyrics(false);
+  cleanup = () => {
+    dead = true; cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize);
+    $('#pasteOk').removeEventListener('click', onPasteOk); $('#pasteClear').removeEventListener('click', onPasteClear);
+    try { P.player && P.player.destroy && P.player.destroy(); } catch (e) {}
+  };
+}
+
+/* =========================================================
+   Machine translation (ja -> zh-TW), word popup, vocabulary
+   ========================================================= */
+async function gtx(text) {
+  const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=ja&tl=zh-TW&dt=t&q=' + encodeURIComponent(text));
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const d = await r.json();
+  return d[0].map(x => x[0]).join('');
+}
+const rubyOf = parts => parts.map(p => p.r ? h('ruby', null, p.s, h('rt', { text: p.r })) : p.s);
+function speak(text) { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { toast('這個瀏覽器不支援語音朗讀'); } }
+let popEl = null, popWord = null;
+function closePop() { if (popEl) { popEl.remove(); popEl = null; } if (popWord) { popWord.classList.remove('sel'); popWord = null; } }
+function openPop(anchor, tk, song, at) {
+  closePop(); popWord = anchor; anchor.classList.add('sel');
+  const base = tk.base || tk.s, key = base + '|' + (tk.r || '');
+  const zhBox = h('div', { class: 'pz' }, h('small', { text: '中文（機器翻譯）' }), h('span', { text: '查詢中…' }));
+  const saved = () => S.vocab.some(v => v.k === key);
+  const addBtn = h('button', { type: 'button', text: saved() ? '✓ 已在生字本' : '＋ 加入生字本', onclick: () => {
+    if (saved()) S.vocab = S.vocab.filter(v => v.k !== key);
+    else S.vocab.unshift({ k: key, s: tk.s, base, r: tk.r, ro: tk.ro, pos: tk.pos, parts: tk.parts, zh: zhBox.dataset.zh || '', song: song.id, t: Math.max(0, Math.round(at * 10) / 10), at: Date.now() });
+    save(); addBtn.textContent = saved() ? '✓ 已在生字本' : '＋ 加入生字本'; } });
+  popEl = h('div', { class: 'pop', role: 'dialog' },
+    h('button', { class: 'px', type: 'button', text: '×', 'aria-label': '關閉', onclick: closePop }),
+    h('div', { class: 'ps', lang: 'ja' }, rubyOf(tk.parts)),
+    h('div', { class: 'pr', text: [tk.r, tk.ro].filter(Boolean).join('　') }),
+    h('div', { class: 'pm', text: [tk.pos, base !== tk.s ? '原形：' + base : ''].filter(Boolean).join('　') }),
+    zhBox,
+    h('div', { class: 'pa' }, addBtn,
+      h('button', { class: 'alt', type: 'button', text: '🔊 發音', onclick: () => speak(tk.s) }),
+      h('a', { class: 'alt', href: 'https://jisho.org/search/' + encodeURIComponent(base), target: '_blank', rel: 'noopener', text: '字典' }),
+      h('a', { class: 'alt', href: 'https://translate.google.com/?sl=ja&tl=zh-TW&text=' + encodeURIComponent(base), target: '_blank', rel: 'noopener', text: 'Google 翻譯' })));
+  document.body.append(popEl);
+  const r = anchor.getBoundingClientRect(), pw = popEl.offsetWidth, ph = popEl.offsetHeight;
+  popEl.style.left = clamp(r.left + r.width / 2 - pw / 2, 10, innerWidth - pw - 10) + 'px';
+  popEl.style.top = (r.bottom + ph + 12 < innerHeight ? r.bottom + 8 : Math.max(10, r.top - ph - 8)) + 'px';
+  const el = popEl;
+  gtx(base).then(z => { if (popEl !== el) return; zhBox.dataset.zh = z; zhBox.lastChild.textContent = z; })
+    .catch(() => { if (popEl === el) zhBox.lastChild.textContent = '（無法取得，請按「字典」或「Google 翻譯」）'; });
+}
+document.addEventListener('pointerdown', e => { if (popEl && !popEl.contains(e.target) && !e.target.closest('.w')) closePop(); });
+
+function viewVocab() {
+  document.title = '生字本｜YOASOBI 練歌房';
+  const V = { hr: false, hz: false };
+  const list = h('div', { class: 'vlist' });
+  const draw = () => {
+    list.className = 'vlist' + (V.hr ? ' hide-r' : '') + (V.hz ? ' hide-z' : '');
+    if (!S.vocab.length) { list.replaceChildren(h('div', { class: 'empty', style: 'grid-column:1/-1', text: '還沒有生字。播放歌曲時點歌詞裡的單字，就能加入這裡。' })); return; }
+    list.replaceChildren(...S.vocab.map(v => { const sg = songById(v.song);
+      return h('div', { class: 'vc' },
+        h('button', { class: 'vx', type: 'button', text: '×', title: '移除', onclick: () => { S.vocab = S.vocab.filter(x => x !== v); save(); draw(); } }),
+        h('div', { class: 'vs', lang: 'ja' }, rubyOf(v.parts || [{ s: v.s }])),
+        h('div', { class: 'vr', text: [v.r, v.ro].filter(Boolean).join('　') }),
+        h('div', { class: 'vz', text: v.zh || '' }),
+        h('div', { class: 'vm' }, h('span', { text: v.pos || '' }), v.base && v.base !== v.s ? h('span', { text: '原形 ' + v.base }) : null,
+          sg ? h('a', { href: '#s/' + sg.id + '@' + (v.t || 0), text: '♪ ' + sg.t }) : null,
+          h('button', { type: 'button', style: 'color:var(--acc2)', text: '🔊', onclick: () => speak(v.s) }))); }));
+  };
+  const tg = (k, label) => { const b = h('button', { class: 'chip', type: 'button', text: label, onclick: () => { V[k] = !V[k]; b.classList.toggle('on', V[k]); draw(); } }); return b; };
+  app.replaceChildren(h('div', { class: 'wrap' },
+    h('div', { class: 'hero' }, h('h1', null, '生字本 ', h('em', { text: S.vocab.length + ' 個' })), h('p', { text: '遮住讀音或中文來自我測驗（滑鼠移上去或點一下卡片會顯示）。' })),
+    h('div', { class: 'vtools' }, tg('hr', '遮住讀音'), tg('hz', '遮住中文'),
+      h('button', { class: 'chip', type: 'button', text: '複製成表格文字（可匯入 Anki）', onclick: () => {
+        const tsv = S.vocab.map(v => [v.base || v.s, v.r || '', v.ro || '', v.zh || '', v.pos || ''].join('\t')).join('\n');
+        (navigator.clipboard ? navigator.clipboard.writeText(tsv) : Promise.reject()).then(() => toast('已複製 ' + S.vocab.length + ' 個單字'), () => toast('複製失敗，請改用其他瀏覽器'));
+      } })),
+    list));
+  draw();
+}
+
+/* ---------- dialogs ---------- */
+$('#helpBtn').addEventListener('click', () => $('#dlgHelp').showModal());
+document.addEventListener('click', e => { const b = e.target.closest('[data-close]'); if (b) b.closest('dialog').close(); });
+route();
+</script>
+</body>
+</html>
