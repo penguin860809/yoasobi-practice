@@ -12,8 +12,8 @@
 :root{
   --bg:#0a0f22; --bg2:#10173a; --panel:#161d40; --panel2:#1d2550; --line:#2a3364;
   --fg:#eef1ff; --mut:#9aa3cf; --dim:#626c9c;
-  --acc:#ff7a90; --acc2:#7cc8ff; --gold:#ffd27a; --ok:#7be0b0;
-  --r:14px; --fs:26;
+  --acc:#ff7a90; --acc2:#7cc8ff; --soft:#aeb6dd; --gold:#ffd27a; --ok:#7be0b0;
+  --r:14px; --fs:22;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -109,11 +109,13 @@ details.panel[open] summary{margin-bottom:10px}
 #lyr{flex:1;overflow-y:auto;padding:26px 22px 45vh;scroll-behavior:smooth;position:relative}
 .lstat{color:var(--mut);padding:30px 10px;text-align:center;font-size:14px}
 .lstat button{margin-top:10px}
-.line{position:relative;padding:8px 12px 8px 40px;border-radius:12px;font-size:calc(var(--fs)*1px);font-weight:700;line-height:1.5;color:var(--fg);opacity:.62;transition:opacity .2s,background .2s;cursor:pointer}
+.line{position:relative;padding:8px 12px 8px 40px;border-radius:12px;font-size:calc(var(--fs)*1px);font-weight:600;line-height:1.5;color:var(--mut);opacity:.6;transition:opacity .2s,color .2s,transform .2s,background .2s;cursor:pointer}
 .line.gap{font-size:14px;font-weight:400;color:var(--dim);padding-top:4px;padding-bottom:4px;cursor:default}
 .furi .line .jp{line-height:2.05}
-.line.past{opacity:.34}
-.line.active{opacity:1;background:rgba(255,255,255,.06)}
+.line.past{opacity:.36}
+/* the line being sung: enlarged and bright; sung characters turn accent, the rest stay soft */
+.line.active{opacity:1;color:var(--fg);font-size:calc(var(--fs)*1.45px);font-weight:800;transform:translateX(4px);background:rgba(255,255,255,.05);box-shadow:inset 3px 0 0 var(--acc)}
+.line.active .c{color:var(--soft);transition:color .12s}
 .line .go{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;font-size:11px;color:var(--dim);display:flex;align-items:center;justify-content:center}
 .line:hover .go,.line.active .go{color:var(--acc2);background:rgba(124,200,255,.12)}
 .line .jp{word-break:break-all}
@@ -121,10 +123,12 @@ details.panel[open] summary{margin-bottom:10px}
 .w:hover{background:rgba(124,200,255,.2)}
 .w.sel{background:rgba(255,210,122,.28)}
 rt{font-size:.42em;font-weight:500;color:var(--mut);user-select:none;letter-spacing:0}
-.line.active rt{color:#ffd0d8}
+.line.active rt{color:#ffc2cc;font-size:.5em}
+.line.active .ro{color:#c4e8ff}
+.line.active .zh{color:#ffe2a8}
 #lyr:not(.furi) rt{display:none}
-.c.on{color:var(--acc)}
-.c.cur{background:linear-gradient(90deg,var(--acc) var(--p,0%),var(--fg) var(--p,0%));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--acc)}
+.line.active .c.on{color:var(--acc);text-shadow:0 0 16px rgba(255,122,144,.5)}
+.line.active .c.cur{background:linear-gradient(90deg,var(--acc) var(--p,0%),var(--soft) var(--p,0%));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .ro,.zh{font-size:max(12.5px,.5em);font-weight:400;line-height:1.5;margin-top:2px}
 .ro{color:var(--acc2);letter-spacing:.02em}
 .zh{color:var(--gold)}
@@ -203,7 +207,7 @@ kbd{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding
   .right{flex:1}
   #lyr{padding:14px 10px 40vh}
   .line{padding-left:34px}
-  :root{--fs:21}
+  :root{--fs:19}
 }
 </style>
 </head>
@@ -649,7 +653,7 @@ function viewSong(song, startAt) {
 
   function applyOpts() {
     lyr.classList.toggle('furi', o.furi); lyr.classList.toggle('showro', o.ro); lyr.classList.toggle('showzh', o.zh); lyr.classList.toggle('mask', o.mask);
-    lyr.style.setProperty('--fs', (innerWidth > 900 ? 26 : 21) + o.fs);
+    lyr.style.setProperty('--fs', (innerWidth > 900 ? 22 : 19) + o.fs);
     offLbl.textContent = (offset() >= 0 ? '+' : '−') + Math.abs(offset()).toFixed(1) + ' 秒';
   }
   applyOpts();
