@@ -118,6 +118,7 @@ details.panel[open] summary{margin-bottom:10px}
 .syncbox{margin:6px 0 14px;padding:14px;border:1px solid var(--gold);border-radius:12px;text-align:center;font-size:14px;line-height:1.6}
 .syncbox .btn{margin:10px 0 6px;font-size:15px;padding:12px 16px}
 .syncbox .sub{font-size:12px;color:var(--mut)}
+.syncbox.soft{border-color:var(--line)}
 .lstat button{margin-top:10px}
 .line{position:relative;padding:8px 12px 8px 40px;border-radius:12px;font-size:calc(var(--fs)*1px);font-weight:600;line-height:1.5;color:var(--mut);opacity:.6;transition:opacity .2s,color .2s,transform .2s,background .2s;cursor:pointer}
 .line.gap{font-size:14px;font-weight:400;color:var(--dim);padding-top:4px;padding-bottom:4px;cursor:default}
@@ -337,6 +338,8 @@ const PIN = {
   manimani: [36286940, 0.07], adventure: [9173120, -0.55], sukida: [3822002, -0.08], shukufuku: [3984429, 0.34], mousukoshi: [4364840, 0],
   sangenshoku: [25032391, 0], suisei: [946218, 0.41], encore: [4364865, 0.15], kaibutsu: [946265, 0.33], haruka: [946170, 0],
   gunjou: [942144, 0.43], tabun: [4364831, 0.25], halzion: [959116, 0.08], anoyume: [942058, 0.78], yoru: [9203852, 0],
+  // no vocal reference for these: entry chosen by comparing the independent syncs line by line; correction = the usual lead of that entry family
+  mister: [959117, 0.2, 2], tsubame: [1050942, 0.2, 2], loveletter: [959118, 0.25, 2], moshimo: [946118, 0.2, 2], taisho: [955656, 0.1, 2],
 };
 const ALBUM = { killa: 185, sakihokore: 247, mister: 187, moshimo: 202, tsubame: 217, taisho: 167, loveletter: 211 };   // length of the released audio (the MV is longer)   // songs whose audio track failed to play in this visit -> fall back to the MV
 
@@ -379,6 +382,7 @@ if (!S.v3) {            // lyric versions are now pinned and corrected per audio
   try { Object.keys(localStorage).filter(k => k.startsWith('ylp:lrc2:')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
   store.set('ylp:v1', S);
 }
+try { Object.keys(localStorage).filter(k => k.startsWith('ylp:lrc3:')).forEach(k => localStorage.removeItem(k)); } catch (e) {}   // cached before more songs were pinned
 const save = () => store.set('ylp:v1', S);
 const allSongs = () => [...S.custom, ...SONGS];
 const songById = id => allSongs().find(s => s.id === id);
@@ -541,7 +545,7 @@ function rankCandidates(song, arr, dur) {
   return pool.sort((a, b) => score(a) - score(b) || a.id - b.id).slice(0, 5).map(toCand);
 }
 async function getLyricCandidates(song, force, want, skey) {
-  const key = 'ylp:lrc3:' + skey, pin = /:a$/.test(skey) ? PIN[song.id] : null;
+  const key = 'ylp:lrc4:' + skey, pin = /:a$/.test(skey) ? PIN[song.id] : null;
   let c = force ? null : store.get(key, null);
   if (!c || !c.cands || !c.cands.length) {
     const arr = await lrclibSearch(song);
@@ -549,7 +553,7 @@ async function getLyricCandidates(song, force, want, skey) {
     if (pin) {                                   // the checked entry goes first, with its correction
       let x = arr.find(e => e.id === pin[0]);
       if (!x) { try { const r = await fetch('https://lrclib.net/api/get/' + pin[0]); if (r.ok) x = await r.json(); } catch (e) {} }
-      if (x && x.syncedLyrics) cands = [{ ...toCand(x), ok: 1, fix: pin[1] }, ...cands.filter(e => e.id !== 'l' + x.id)].slice(0, 5);
+      if (x && x.syncedLyrics) cands = [{ ...toCand(x), ok: pin[2] || 1, fix: pin[1] }, ...cands.filter(e => e.id !== 'l' + x.id)].slice(0, 5);
     }
     c = { at: Date.now(), cands };
     if (c.cands.length) store.set(key, c);
@@ -802,7 +806,7 @@ function viewSong(song, startAt) {
       else return status('無法連上歌詞庫（LRCLIB）。請檢查網路後再試，或貼上自己的歌詞。', h('button', { class: 'btn', type: 'button', text: '再試一次', onclick: () => loadLyrics(true) }), ' ', h('button', { class: 'btn', type: 'button', text: '用自己的歌詞', onclick: openPaste })); }
     if (dead) return;
     if (!L.cands.length) return status('歌詞庫裡找不到這首歌的歌詞。', h('button', { class: 'btn', type: 'button', text: '用自己的歌詞', onclick: openPaste }));
-    verSel.replaceChildren(...L.cands.map(c => h('option', { value: c.id, text: (c.id === 'mine' ? '我的歌詞' : c.name + (c.album ? '｜' + c.album : '') + (c.dur ? '｜' + fmt(c.dur) : '')) + (c.ok ? '｜已校對' : '') + (c.synced ? '' : '（無時間）') })));
+    verSel.replaceChildren(...L.cands.map(c => h('option', { value: c.id, text: (c.id === 'mine' ? '我的歌詞' : c.name + (c.album ? '｜' + c.album : '') + (c.dur ? '｜' + fmt(c.dur) : '')) + (c.ok === 2 ? '｜已交叉比對' : c.ok ? '｜已校對' : '') + (c.synced ? '' : '（無時間）') })));
     const pinned = S.pick[skey];
     choose((L.cands.find(c => c.id === pinned) || L.cands[0]).id, false);
   }
@@ -843,8 +847,15 @@ function viewSong(song, startAt) {
       setOffset(clock() - first.t - 0.2);             // minus a typical reaction time
       toast('已對好時間，之後會記住。還差一點的話，可用「歌詞對時與來源」微調');
     };
+    if (!d) {            // official audio, but only one timing source exists: optional one-tap correction
+      const done = () => { (S.seen || (S.seen = {}))[skey] = 1; save(); if (syncBox) { syncBox.remove(); syncBox = null; } };
+      return h('div', { class: 'syncbox soft' },
+        h('div', { text: '這首歌詞的時間只有一個來源，還沒辦法交叉校對。如果歌詞和歌聲沒對上：' }),
+        h('button', { class: 'btn pri', type: 'button', text: '聽到開始唱第一句的瞬間，按這裡', onclick: () => { const playing = P.ready && P.state === 1; go(); if (playing) done(); } }),
+        h('div', { class: 'sub' }, h('button', { class: 'sw', type: 'button', text: '已經對上了，不用', onclick: done })));
+    }
     return h('div', { class: 'syncbox' },
-      h('div', { text: '這首目前播的是 MV，比歌曲本身' + (d > 0 ? '長 ' : '短 ') + Math.abs(Math.round(d)) + ' 秒，歌詞需要先對一次時間。' }),
+      h('div', { text: (useAudio ? '這個音源比歌詞所依據的版本' : '這首目前播的是 MV，比歌曲本身') + (d > 0 ? '長 ' : '短 ') + Math.abs(Math.round(d)) + ' 秒，歌詞需要先對一次時間。' }),
       h('button', { class: 'btn pri', type: 'button', text: '聽到開始唱第一句的瞬間，按這裡', onclick: go }),
       h('div', { class: 'sub', text: song.a && !NOAUDIO[song.id] ? '或切回上方的「官方音源」，歌詞已校對好，不用對時。' : '只要按一次，之後都會記住。' }));
   }
@@ -853,7 +864,8 @@ function viewSong(song, startAt) {
     if (!c) { hint.textContent = ''; return; }
     if (!L.synced) { hint.textContent = '這份歌詞沒有時間資訊，無法自動跟唱；可以選其他版本，或自己逐句對時。'; hint.className = 'note warn'; return; }
     const diff = needSync(true);
-    if (c.ok) hint.textContent = '這份歌詞每一句的開始時間，都已對照這個官方音源校正過。句子裡每個字的位置，是依讀音長度和這首歌的演唱速度推算的。';
+    if (c.ok === 2) hint.textContent = '這首沒有可直接對照歌聲的資料：這份歌詞是把歌詞庫裡多個獨立對時的版本逐句交叉比對後選出、再校正的。若仍有固定的小落差，用上面的 ± 微調一次即可（會記住）。';
+    else if (c.ok) hint.textContent = '這份歌詞每一句的開始時間，都已對照這個官方音源校正過。句子裡每個字的位置，是依讀音長度和這首歌的演唱速度推算的。';
     else if (Math.abs(diff) > 3) { hint.textContent = '這支 MV 比歌曲本身' + (diff > 0 ? '長 ' : '短 ') + Math.abs(Math.round(diff)) + ' 秒（多了片頭或片尾），歌詞要對一次時間才會準：播放後，在開始唱第一句的瞬間按歌詞上方的大按鈕（會記住）。'; hint.className = 'note warn'; }
     else hint.textContent = L.lines.some(l => l.exact) ? '這份歌詞帶有逐字時間。' : '歌詞來源：LRCLIB 公開歌詞庫（每句的開始時間）。句子裡每個字的位置，是依讀音長度和這首歌的演唱速度推算的。';
   }
@@ -899,6 +911,7 @@ function viewSong(song, startAt) {
     if (!L.synced) frag.append(h('div', { class: 'lstat' }, h('div', { text: '這份歌詞沒有時間資訊。' }), h('button', { class: 'btn pri', type: 'button', text: '開始逐句對時', onclick: startStamping })));
     syncBox = null; const nd = needSync(false);
     if (nd) frag.append(syncBox = makeSyncBox(nd));
+    else if (useAudio && L.synced && L.pick && !L.pick.ok && L.pick.id !== 'mine' && !S.offset[skey] && !(S.seen || {})[skey]) frag.append(syncBox = makeSyncBox(0));
     L.lines.forEach((ln, i) => {
       if (ln.gap) { ln.el = h('div', { class: 'line gap', text: '♪ 間奏' }); frag.append(ln.el); return; }
       const toks = analyze(ln.text);
